@@ -1,0 +1,514 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block extra_css %}
+<style>
+  .exam-taker-container {
+    background-color: #f5f5f5;
+    padding: 20px;
+    min-height: 100vh;
+  }
+
+  .exam-paper {
+    max-width: 900px;
+    margin: 0 auto;
+    background-color: white;
+    padding: 40px;
+    border-radius: 10px;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .exam-paper-header {
+    text-align: center;
+    border-bottom: 3px solid #2c3e50;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+  }
+
+  .exam-paper-header h1 {
+    color: #2c3e50;
+    margin-bottom: 5px;
+    font-size: 1.8rem;
+  }
+
+  .exam-paper-header p {
+    color: #7f8c8d;
+    margin: 5px 0;
+  }
+
+  .timer-display {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 20px 0;
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+  }
+
+  .timer-display.warning {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  }
+
+  .timer-display.danger {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  }
+
+  .instructions {
+    background-color: #e8f4f8;
+    padding: 15px;
+    border-left: 4px solid #3498db;
+    margin-bottom: 30px;
+    border-radius: 0 5px 5px 0;
+  }
+
+  .student-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .student-info-field {
+    margin-bottom: 0;
+  }
+
+  .student-info-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  .student-info-field input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    box-sizing: border-box;
+  }
+
+  .section {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  .section:last-child {
+    border-bottom: none;
+  }
+
+  .section-title {
+    background-color: #2c3e50;
+    color: white;
+    padding: 12px 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .question {
+    margin-bottom: 25px;
+    padding: 15px;
+    border: 1px solid #e0e0e0;
+    border-radius: 5px;
+    background: #fafafa;
+  }
+
+  .question:hover {
+    background: #f5f5f5;
+    border-color: #667eea;
+  }
+
+  .question-number {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #2c3e50;
+  }
+
+  .question-text {
+    margin-bottom: 15px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .question-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    font-size: 0.9rem;
+    color: #667eea;
+  }
+
+  .meta-badge {
+    background: #e0e7ff;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  .options {
+    margin-left: 10px;
+  }
+
+  .option {
+    margin-bottom: 10px;
+  }
+
+  .option input[type="radio"],
+  .option input[type="checkbox"] {
+    margin-right: 8px;
+    cursor: pointer;
+  }
+
+  .option label {
+    cursor: pointer;
+    display: inline;
+    margin-bottom: 0;
+    font-weight: normal;
+  }
+
+  .option input[type="text"],
+  .option textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    margin-top: 8px;
+  }
+
+  .option textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .exam-controls {
+    text-align: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #e0e0e0;
+  }
+
+  .btn-submit {
+    background-color: #27ae60;
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    font-weight: 600;
+    transition: background-color 0.3s;
+    margin-right: 10px;
+  }
+
+  .btn-submit:hover {
+    background-color: #229954;
+  }
+
+  .btn-reset {
+    background-color: #e74c3c;
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1.05rem;
+    font-weight: 600;
+    transition: background-color 0.3s;
+  }
+
+  .btn-reset:hover {
+    background-color: #c0392b;
+  }
+
+  .question-counter {
+    background: #f0f4ff;
+    padding: 12px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: #667eea;
+    text-align: center;
+  }
+
+  .submit-confirmation {
+    background: #e8f5e9;
+    padding: 15px;
+    border-left: 4px solid #4caf50;
+    border-radius: 0 5px 5px 0;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  .error-message {
+    background: #ffebee;
+    padding: 15px;
+    border-left: 4px solid #f44336;
+    border-radius: 0 5px 5px 0;
+    margin-bottom: 20px;
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .exam-paper {
+      padding: 20px;
+    }
+
+    .student-info {
+      grid-template-columns: 1fr;
+    }
+
+    .exam-paper-header h1 {
+      font-size: 1.3rem;
+    }
+
+    .exam-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-submit, .btn-reset {
+      width: 100%;
+      margin-right: 0;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block page_header %}
+<div class="container-fluid">
+  <div class="page-title">
+    <div class="row">
+      <div class="col-12">
+        <h4>{{ exam.title }}</h4>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="exam-taker-container">
+  <div class="exam-paper">
+    <!-- Header -->
+    <div class="exam-paper-header">
+      <h1>{{ exam.title }}</h1>
+      <p>{{ exam.subject|default:"General Exam" }}</p>
+      <div class="timer-display" id="timer">
+        Time Remaining: <span id="time">{{ exam.duration_minutes|default:"60" }}:00</span>
+      </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+      <p>
+        <strong>Instructions:</strong>
+        This examination consists of multiple-choice questions, true/false questions, and short answer questions.
+        Select the best answer for each question. You have {{ exam.duration_minutes }} minutes to complete the exam.
+        A passing score is {{ exam.passing_percentage }}% or higher.
+      </p>
+      {% if exam.description %}
+        <p style="margin-top: 10px;">{{ exam.description }}</p>
+      {% endif %}
+    </div>
+
+    <!-- Error and Success Messages -->
+    <div class="error-message" id="error-message"></div>
+    <div class="submit-confirmation" id="submit-confirmation">
+      <strong>✓ Form submitted successfully!</strong> Your answers have been recorded.
+    </div>
+
+    <!-- Student Info -->
+    <div class="student-info">
+      <div class="student-info-field">
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" name="name">
+      </div>
+      <div class="student-info-field">
+        <label for="id">Student ID:</label>
+        <input type="text" id="id" name="id">
+      </div>
+      <div class="student-info-field">
+        <label for="date">Date:</label>
+        <input type="date" id="date" name="date">
+      </div>
+      <div class="student-info-field">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email">
+      </div>
+    </div>
+
+    <!-- Exam Form -->
+    <form id="exam-form" method="post">
+      {% csrf_token %}
+
+      <!-- Question Counter -->
+      <div class="question-counter">
+        Questions: 1-{{ exam.get_question_count }} | Total: {{ exam.get_question_count }} | Marks: {{ exam.get_total_marks }}
+      </div>
+
+      <!-- Grouped by Section -->
+      {% regroup questions by section as questions_by_section %}
+
+      {% for section_group in questions_by_section %}
+        <div class="section">
+          <div class="section-title">
+            {{ section_group.grouper|default:"General Section" }}
+          </div>
+
+          {% for question in section_group.list %}
+            <div class="question">
+              <div class="question-number">Q{{ question.question_number }}. {{ question.question_text }}</div>
+
+              <div class="question-meta">
+                <span class="meta-badge">
+                  <i class="fa fa-tag"></i> {{ question.get_question_type_display }}
+                </span>
+                <span class="meta-badge">
+                  <i class="fa fa-star"></i> {{ question.marks }} marks
+                </span>
+              </div>
+
+              <div class="options">
+                {% if question.question_type == 'mcq' %}
+                  {% for option in question.get_options_list %}
+                    <div class="option">
+                      <input type="radio" id="q{{ question.id }}_{{ forloop.counter }}" name="q{{ question.id }}" value="{{ option }}">
+                      <label for="q{{ question.id }}_{{ forloop.counter }}">{{ option }}</label>
+                    </div>
+                  {% endfor %}
+
+                {% elif question.question_type == 'true_false' %}
+                  <div class="option">
+                    <input type="radio" id="q{{ question.id }}_true" name="q{{ question.id }}" value="True">
+                    <label for="q{{ question.id }}_true">True</label>
+                  </div>
+                  <div class="option">
+                    <input type="radio" id="q{{ question.id }}_false" name="q{{ question.id }}" value="False">
+                    <label for="q{{ question.id }}_false">False</label>
+                  </div>
+
+                {% elif question.question_type == 'short_answer' %}
+                  <div class="option">
+                    <input type="text" name="q{{ question.id }}" placeholder="Enter your answer here..." class="short-answer">
+                  </div>
+
+                {% elif question.question_type == 'essay' %}
+                  <div class="option">
+                    <textarea name="q{{ question.id }}" placeholder="Write your answer here..." class="essay-answer"></textarea>
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <!-- Exam Controls -->
+      <div class="exam-controls">
+        <button type="submit" class="btn-submit" onclick="return submitExam()">
+          <i class="fa fa-check"></i> Submit Exam
+        </button>
+        <button type="reset" class="btn-reset" onclick="return resetExam()">
+          <i class="fa fa-refresh"></i> Reset Answers
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Timer functionality
+  let totalSeconds = {{ exam.duration_minutes|default:"60" }} * 60;
+  const timerElement = document.getElementById('time');
+  const timerContainer = document.getElementById('timer');
+
+  function updateTimer() {
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+
+    // Add warning class if less than 5 minutes
+    if (totalSeconds <= 300) {
+      timerContainer.classList.add('warning');
+    }
+
+    // Add danger class if less than 1 minute
+    if (totalSeconds <= 60) {
+      timerContainer.classList.add('danger');
+    }
+
+    if (totalSeconds <= 0) {
+      clearInterval(timerInterval);
+      alert("Time's up! Submitting your exam now.");
+      submitExam();
+    } else {
+      totalSeconds--;
+    }
+  }
+
+  const timerInterval = setInterval(updateTimer, 1000);
+
+  // Submit exam function
+  function submitExam() {
+    const studentName = document.getElementById('name').value;
+
+    if (!studentName.trim()) {
+      showError('Please enter your name before submitting.');
+      return false;
+    }
+
+    if (confirm(`Are you sure you want to submit your exam, ${studentName}? You will not be able to change your answers after submission.`)) {
+      clearInterval(timerInterval);
+      document.getElementById('exam-form').submit();
+      return true;
+    }
+    return false;
+  }
+
+  // Reset exam function
+  function resetExam() {
+    if (confirm('Are you sure you want to reset all your answers? This action cannot be undone.')) {
+      document.getElementById('exam-form').reset();
+      return true;
+    }
+    return false;
+  }
+
+  // Show error message
+  function showError(message) {
+    const errorDiv = document.getElementById('error-message');
+    errorDiv.textContent = message;
+    errorDiv.style.display = 'block';
+    setTimeout(() => {
+      errorDiv.style.display = 'none';
+    }, 5000);
+  }
+
+  // Set current date
+  document.getElementById('date').valueAsDate = new Date();
+
+  // Page unload warning if form has data
+  window.addEventListener('beforeunload', function(e) {
+    const formData = new FormData(document.getElementById('exam-form'));
+    let hasData = false;
+
+    for (let [key, value] of formData.entries()) {
+      if (value && key !== 'csrfmiddlewaretoken') {
+        hasData = true;
+        break;
+      }
+    }
+
+    if (hasData) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+</script>
+{% endblock %}
