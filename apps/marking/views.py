@@ -7,7 +7,7 @@ from apps.exams.models import Exam, ExamAssignment
 from apps.drevas.models import Dreva
 from .models import ExamResult, QuestionResponse
 from .forms import ExamResultForm, QuestionResponseFormSet, ExamResultFilterForm
-from .utils import generate_marked_exam_pdf
+from .utils import generate_marked_exam_pdf, generate_driver_report_pdf
 
 @login_required
 def exam_result_list_view(request):
@@ -160,12 +160,12 @@ def dreva_progress_view(request, dreva_id):
         organization = user_role.organization
     except UserRole.DoesNotExist:
         return redirect('login')
-    
+
     dreva = get_object_or_404(Dreva, id=dreva_id, organization=organization)
-    
+
     results = ExamResult.objects.filter(dreva=dreva).select_related('exam').order_by('-exam_date')
     assignments = ExamAssignment.objects.filter(dreva=dreva).select_related('exam')
-    
+
     stats = {
         'total_exams': dreva.get_total_exams(),
         'passed_exams': dreva.get_passed_exams(),
@@ -174,7 +174,7 @@ def dreva_progress_view(request, dreva_id):
         'pending_exams': assignments.filter(status='pending').count(),
         'completed_exams': assignments.filter(status__in=['completed', 'marked']).count(),
     }
-    
+
     context = {
         'dreva': dreva,
         'results': results,
@@ -182,3 +182,55 @@ def dreva_progress_view(request, dreva_id):
         'stats': stats,
     }
     return render(request, 'marking/dreva_progress.html', context)
+
+
+@login_required
+def trainer_driver_report_view(request, dreva_id):
+    """Trainer view: comprehensive driver report (html)."""
+    try:
+        user_role = request.user.role
+        organization = user_role.organization
+        if not (user_role.is_trainer() or user_role.is_admin()):
+            return redirect('core:dashboard')
+    except UserRole.DoesNotExist:
+        return redirect('login')
+
+    dreva = get_object_or_404(Dreva, id=dreva_id, organization=organization)
+    results = ExamResult.objects.filter(dreva=dreva).select_related('exam').order_by('-exam_date')
+    assignments = ExamAssignment.objects.filter(dreva=dreva).select_related('exam').order_by('-assigned_date')
+    from apps.drevas.models import SessionEnrollment
+    enrollments = SessionEnrollment.objects.filter(dreva=dreva).select_related('training_session')
+
+    context = {
+        'dreva': dreva,
+        'results': results,
+        'assignments': assignments,
+        'enrollments': enrollments,
+    }
+    return render(request, 'marking/trainer_driver_report.html', context)
+
+
+@login_required
+def trainer_driver_report_pdf_view(request, dreva_id):
+    """Download PDF for trainer driver report."""
+    try:
+        user_role = request.user.role
+        organization = user_role.organization
+        if not (user_role.is_trainer() or user_role.is_admin()):
+            return redirect('core:dashboard')
+    except UserRole.DoesNotExist:
+        return redirect('login')
+
+    dreva = get_object_or_404(Dreva, id=dreva_id, organization=organization)
+    results = ExamResult.objects.filter(dreva=dreva).select_related('exam').order_by('-exam_date')
+    assignments = ExamAssignment.objects.filter(dreva=dreva).select_related('exam').order_by('-assigned_date')
+    from apps.drevas.models import SessionEnrollment
+    enrollments = SessionEnrollment.objects.filter(dreva=dreva).select_related('training_session')
+
+    pdf_bytes = generate_driver_report_pdf(dreva, list(results), list(enrollments), list(assignments))
+
+    from django.http import HttpResponse
+    filename = f"driver_report_{dreva.driver_id}.pdf"
+    resp = HttpResponse(pdf_bytes, content_type='application/pdf')
+    resp['Content-Disposition'] = f'attachment; filename="{filename}"'
+    return resp

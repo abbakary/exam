@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Organizations | Drevas{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Organizations</strong>
+  </div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Phone</th><th>Address</th></tr>
+      </thead>
+      <tbody>
+        {% for org in organizations %}
+        <tr>
+          <td>{{ org.name }}</td>
+          <td>{{ org.email|default:'-' }}</td>
+          <td>{{ org.phone|default:'-' }}</td>
+          <td>{{ org.address|default:'-' }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center py-4">No organizations.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

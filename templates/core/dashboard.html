@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Drevas{% endblock %}
+{% block content %}
+<div class="row g-3">
+  {% if total_drevas is not None %}
+  <div class="col-6 col-lg-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h6 text-muted mb-1">Drivers</div>
+        <div class="display-6 fw-bold">{{ total_drevas }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h6 text-muted mb-1">Sessions</div>
+        <div class="display-6 fw-bold">{{ total_sessions }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h6 text-muted mb-1">Exams</div>
+        <div class="display-6 fw-bold">{{ total_exams }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center">
+      <div class="card-body">
+        <div class="h6 text-muted mb-1">Results</div>
+        <div class="display-6 fw-bold">{{ total_results }}</div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-3 mt-1">
+  {% if recent_drevas %}
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Recent Drivers</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Name</th><th>ID</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for d in recent_drevas %}
+            <tr>
+              <td><a href="{% url 'drevas:dreva_detail' dreva_id=d.id %}">{{ d.full_name }}</a></td>
+              <td>{{ d.driver_id }}</td>
+              <td><span class="badge bg-secondary">{{ d.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if recent_results %}
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Recent Results</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Driver</th><th>Exam</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in recent_results %}
+            <tr>
+              <td>{{ r.dreva.full_name }}</td>
+              <td>{{ r.exam.title }}</td>
+              <td>{% if r.obtained_marks %}{{ r.obtained_marks }}/{{ r.total_marks }}{% else %}-{% endif %}</td>
+              <td><span class="badge {% if r.status == 'passed' %}bg-success{% elif r.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ r.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

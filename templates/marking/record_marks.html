@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Record Marks | Drevas{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header"><strong>Record Marks</strong></div>
+  <div class="card-body">
+    <div class="mb-3"><strong>Driver:</strong> {{ assignment.dreva.full_name }} | <strong>Exam:</strong> {{ assignment.exam.title }}</div>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+        {% for field in form %}
+          <div class="col-md-6">
+            <label class="form-label" for="id_{{ field.name }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+          </div>
+        {% endfor %}
+      </div>
+      <hr />
+      <h6 class="mb-2">Per-question Marks</h6>
+      {{ formset.management_form }}
+      <div class="row g-3">
+        {% for f in formset.forms %}
+          <div class="col-12">
+            <div class="border rounded p-3">
+              <div class="row g-3">
+                {% for field in f %}
+                  <div class="col-md-6">
+                    <label class="form-label" for="id_{{ field.name }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <a class="btn btn-outline-secondary" href="{% url 'marking:result_list' %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

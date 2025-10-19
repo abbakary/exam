@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Driver Progress | Drevas{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="card text-center"><div class="card-body"><div class="text-muted">Exams</div><div class="h4 mb-0">{{ stats.total_exams }}</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center"><div class="card-body"><div class="text-muted">Passed</div><div class="h4 mb-0">{{ stats.passed_exams }}</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center"><div class="card-body"><div class="text-muted">Failed</div><div class="h4 mb-0">{{ stats.failed_exams }}</div></div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card text-center"><div class="card-body"><div class="text-muted">Average</div><div class="h4 mb-0">{{ stats.average_score }}</div></div></div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Assignments</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Exam</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for a in assignments %}
+            <tr>
+              <td>{{ a.exam.title }}</td>
+              <td><span class="badge bg-secondary">{{ a.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="2" class="text-center py-4">No assignments.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><strong>Results</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Exam</th><th>Score</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for r in results %}
+            <tr>
+              <td>{{ r.exam.title }}</td>
+              <td>{% if r.obtained_marks %}{{ r.obtained_marks }}/{{ r.total_marks }}{% else %}-{% endif %}</td>
+              <td><span class="badge {% if r.status == 'passed' %}bg-success{% elif r.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ r.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center py-4">No results.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

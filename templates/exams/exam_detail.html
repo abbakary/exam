@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Exam | Drevas{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">{{ exam.title }}</h5>
+  <a href="{% url 'exams:exam_assign' exam_id=exam.id %}" class="btn btn-outline-primary">Assign</a>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Details</strong></div>
+      <div class="card-body">
+        <div class="mb-1"><strong>Subject:</strong> {{ exam.subject|default:'-' }}</div>
+        <div class="mb-1"><strong>Session:</strong> {{ exam.training_session.name }}</div>
+        <div class="mb-1"><strong>Duration:</strong> {{ exam.duration_minutes }} min</div>
+        <div class="mb-1"><strong>Passing %:</strong> {{ exam.passing_percentage }}%</div>
+        <div><strong>Description:</strong> {{ exam.description|default:'-' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100">
+      <div class="card-header"><strong>Assignments ({{ total_assignments }})</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Driver</th><th>Status</th><th>Paper</th></tr></thead>
+          <tbody>
+            {% for a in assignments %}
+            <tr>
+              <td>{{ a.dreva.full_name }}</td>
+              <td><span class="badge bg-secondary">{{ a.get_status_display }}</span></td>
+              <td>
+                <a class="btn btn-sm btn-outline-secondary" href="{% url 'exams:generate_paper' assignment_id=a.id %}">PDF</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center py-4">No assignments.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-3">
+  <div class="card-header"><strong>Questions</strong></div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>#</th><th>Type</th><th>Marks</th><th>Question</th></tr></thead>
+      <tbody>
+        {% for q in questions %}
+        <tr>
+          <td>{{ q.question_number }}</td>
+          <td>{{ q.get_question_type_display }}</td>
+          <td>{{ q.marks }}</td>
+          <td>{{ q.question_text }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center py-4">No questions.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

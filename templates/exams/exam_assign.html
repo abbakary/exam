@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Assign Exam | Drevas{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-header"><strong>Assign: {{ exam.title }}</strong></div>
+  <div class="card-body">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Select Drivers</label>
+          {{ form.drevas }}
+          {{ form.drevas.errors }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="id_due_date">Due date</label>
+          {{ form.due_date }}
+          {{ form.due_date.errors }}
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Assign</button>
+        <a class="btn btn-outline-secondary" href="{% url 'exams:exam_detail' exam_id=exam.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
