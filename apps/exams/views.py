@@ -1,37 +1,45 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
-from django.db.models import Q
+from django.http import HttpResponse, JsonResponse
+from django.db.models import Q, Prefetch
 from django.core.files.base import ContentFile
+from django.views.decorators.http import require_POST
 from apps.core.models import UserRole
 from apps.drevas.models import Dreva, TrainingSession
 from .models import Exam, ExamQuestion, ExamAssignment
 from .forms import ExamForm, ExamQuestionFormSet, ExamAssignmentForm, BulkExamAssignmentForm
 from .utils import generate_exam_paper_pdf
+import json
 
 @login_required
 def exam_list_view(request):
-    """List all exams for the organization."""
+    """List all exams for the organization with filtering and search."""
     try:
         user_role = request.user.role
         organization = user_role.organization
     except UserRole.DoesNotExist:
         return redirect('core:login')
-    
-    exams = Exam.objects.filter(training_session__organization=organization)
-    
+
+    exams = Exam.objects.filter(training_session__organization=organization).prefetch_related(
+        'examquestion_set'
+    )
+
     # Filter by session
     session_id = request.GET.get('session')
     if session_id:
         exams = exams.filter(training_session_id=session_id)
-    
+
     # Search
     search = request.GET.get('search')
     if search:
-        exams = exams.filter(Q(title__icontains=search) | Q(subject__icontains=search))
-    
-    sessions = TrainingSession.objects.filter(organization=organization)
-    
+        exams = exams.filter(
+            Q(title__icontains=search) |
+            Q(subject__icontains=search) |
+            Q(description__icontains=search)
+        )
+
+    sessions = TrainingSession.objects.filter(organization=organization).order_by('name')
+
     context = {
         'exams': exams,
         'sessions': sessions,
