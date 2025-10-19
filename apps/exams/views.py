@@ -49,22 +49,31 @@ def exam_list_view(request):
 
 @login_required
 def exam_detail_view(request, exam_id):
-    """Display exam details."""
+    """Display exam details with all questions grouped by section."""
     try:
         user_role = request.user.role
         organization = user_role.organization
     except UserRole.DoesNotExist:
         return redirect('core:login')
-    
-    exam = get_object_or_404(Exam, id=exam_id, training_session__organization=organization)
-    questions = ExamQuestion.objects.filter(exam=exam).order_by('question_number')
-    assignments = ExamAssignment.objects.filter(exam=exam).select_related('dreva')
-    
+
+    exam = get_object_or_404(
+        Exam,
+        id=exam_id,
+        training_session__organization=organization
+    )
+
+    questions = ExamQuestion.objects.filter(exam=exam).order_by('section', 'question_number')
+    assignments = ExamAssignment.objects.filter(exam=exam).select_related(
+        'dreva'
+    ).order_by('-assigned_date')
+
     context = {
         'exam': exam,
         'questions': questions,
         'assignments': assignments,
         'total_assignments': assignments.count(),
+        'total_questions': questions.count(),
+        'total_marks': exam.get_total_marks(),
     }
     return render(request, 'exams/exam_detail.html', context)
 
