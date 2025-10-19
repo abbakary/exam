@@ -1,7 +1,9 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_protect
 from apps.drevas.models import Dreva, TrainingSession
 from apps.exams.models import Exam, ExamAssignment
 from apps.marking.models import ExamResult
@@ -9,17 +11,32 @@ from .forms import LoginForm
 from .models import Organization, UserRole
 
 @require_http_methods(["GET", "POST"])
+@csrf_protect
 def login_view(request):
     """User login view."""
     if request.user.is_authenticated:
-        return redirect('core:dashboard')
+        # Check if user has a role assigned
+        try:
+            user_role = request.user.role
+            return redirect('core:dashboard')
+        except UserRole.DoesNotExist:
+            # If user doesn't have a role, stay on login page with a message
+            # This prevents redirect loops
+            pass
     
     if request.method == 'POST':
         form = LoginForm(request, data=request.POST)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
-            return redirect('core:dashboard')
+            # After login, check if user has a role
+            try:
+                user_role = user.role
+                return redirect('core:dashboard')
+            except UserRole.DoesNotExist:
+                # If user doesn't have a role, show message
+                messages.error(request, "Your account doesn't have a role assigned. Please contact an administrator.")
+        # If form is not valid, fall through to render the form with errors
     else:
         form = LoginForm()
     
@@ -33,12 +50,15 @@ def logout_view(request):
     return redirect('core:login')
 
 @login_required
+@csrf_protect
 def dashboard_view(request):
     """Main dashboard view."""
     try:
         user_role = request.user.role
     except UserRole.DoesNotExist:
-        return redirect('login')
+        # Redirect to login page with a message about missing role
+        messages.error(request, "Your account doesn't have a role assigned. Please contact an administrator.")
+        return redirect('core:login')
     
     organization = user_role.organization
     
@@ -82,6 +102,7 @@ def dashboard_view(request):
     return render(request, 'core/dashboard.html', context)
 
 @login_required
+@csrf_protect
 def organization_list_view(request):
     """List all organizations (admin only)."""
     try:
@@ -89,7 +110,8 @@ def organization_list_view(request):
         if not user_role.is_admin():
             return redirect('core:dashboard')
     except UserRole.DoesNotExist:
-        return redirect('login')
+        messages.error(request, "Your account doesn't have a role assigned. Please contact an administrator.")
+        return redirect('core:login')
     
     organizations = Organization.objects.all()
     context = {'organizations': organizations}
