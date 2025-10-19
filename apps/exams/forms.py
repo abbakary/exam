@@ -105,8 +105,11 @@ class ExamAssignmentForm(forms.ModelForm):
         model = ExamAssignment
         fields = ['dreva', 'due_date']
         widgets = {
-            'dreva': forms.Select(attrs={'class': 'form-control'}),
-            'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'dreva': forms.Select(attrs={'class': 'form-select'}),
+            'due_date': forms.DateInput(attrs={
+                'class': 'form-control',
+                'type': 'date'
+            }),
         }
 
 class BulkExamAssignmentForm(forms.Form):
@@ -114,15 +117,24 @@ class BulkExamAssignmentForm(forms.Form):
     drevas = forms.ModelMultipleChoiceField(
         queryset=None,
         widget=forms.CheckboxSelectMultiple,
-        label="Select Drevas"
+        label="Select Drevas",
+        required=True,
+        error_messages={
+            'required': 'Please select at least one dreva to assign the exam to.'
+        }
     )
     due_date = forms.DateField(
-        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
-        required=False
+        widget=forms.DateInput(attrs={
+            'class': 'form-control',
+            'type': 'date'
+        }),
+        required=False,
+        label='Due Date (Optional)',
+        help_text='Set a deadline for completing the exam'
     )
-    
+
     def __init__(self, *args, **kwargs):
         drevas_queryset = kwargs.pop('drevas_queryset', None)
         super().__init__(*args, **kwargs)
         if drevas_queryset:
-            self.fields['drevas'].queryset = drevas_queryset
+            self.fields['drevas'].queryset = drevas_queryset.order_by('first_name', 'last_name')
