@@ -88,6 +88,10 @@ def dashboard_view(request):
         context.update({
             'pending_exams': ExamAssignment.objects.filter(
                 exam__training_session__organization=organization,
+                status='pending'
+            ).count(),
+            'completed_assignments': ExamAssignment.objects.filter(
+                exam__training_session__organization=organization,
                 status='completed'
             ).count(),
             'marked_exams': ExamResult.objects.filter(
