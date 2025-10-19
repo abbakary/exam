@@ -1,16 +1,41 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.core.validators import MinValueValidator, MaxValueValidator
 from apps.drevas.models import Dreva, TrainingSession
 
 class Exam(models.Model):
     """Model for exams."""
-    title = models.CharField(max_length=255)
-    subject = models.CharField(max_length=255, blank=True)
-    description = models.TextField(blank=True, null=True)
-    training_session = models.ForeignKey(TrainingSession, on_delete=models.CASCADE, related_name='exam_set')
-    max_marks = models.IntegerField(default=100)
-    duration_minutes = models.IntegerField(default=60)
-    passing_percentage = models.IntegerField(default=40)
+    title = models.CharField(
+        max_length=255,
+        help_text='Enter the exam title'
+    )
+    subject = models.CharField(
+        max_length=255,
+        blank=True,
+        help_text='Subject or topic of the exam (optional)'
+    )
+    description = models.TextField(
+        blank=True,
+        null=True,
+        help_text='Add instructions, guidelines, or additional information'
+    )
+    training_session = models.ForeignKey(
+        TrainingSession,
+        on_delete=models.CASCADE,
+        related_name='exam_set'
+    )
+    max_marks = models.IntegerField(
+        default=100,
+        validators=[MinValueValidator(1)]
+    )
+    duration_minutes = models.IntegerField(
+        default=60,
+        validators=[MinValueValidator(1)]
+    )
+    passing_percentage = models.IntegerField(
+        default=40,
+        validators=[MinValueValidator(0), MaxValueValidator(100)]
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
