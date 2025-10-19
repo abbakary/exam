@@ -9,7 +9,7 @@
         <select name="session" class="form-select">
           <option value="">All</option>
           {% for s in sessions %}
-            <option value="{{ s.id }}" {% if selected_session == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+            <option value="{{ s.id }}">{{ s.name }}</option>
           {% endfor %}
         </select>
       </div>
