@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Session | Drevas{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><strong>Details</strong></div>
+      <div class="card-body">
+        <div class="mb-1"><strong>Name:</strong> {{ session.name }}</div>
+        <div class="mb-1"><strong>Period:</strong> {{ session.period }}</div>
+        <div class="mb-1"><strong>Dates:</strong> {{ session.start_date }} - {{ session.end_date }}</div>
+        <div><strong>Description:</strong> {{ session.description|default:'-' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center"><strong>Enrolled Drivers</strong><span class="text-muted">Total: {{ total_drevas }}</span></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Driver</th><th>Enrolled</th><th></th></tr></thead>
+          <tbody>
+            {% for e in enrollments %}
+            <tr>
+              <td>{{ e.dreva.full_name }}</td>
+              <td>{{ e.enrollment_date|date:'Y-m-d' }}</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'drevas:dreva_detail' dreva_id=e.dreva.id %}">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center py-4">No enrollments.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><strong>Exams</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>Title</th><th>Subject</th><th>Max Marks</th><th></th></tr></thead>
+          <tbody>
+            {% for exam in exams %}
+            <tr>
+              <td>{{ exam.title }}</td>
+              <td>{{ exam.subject|default:'-' }}</td>
+              <td>{{ exam.max_marks }}</td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'exams:exam_detail' exam_id=exam.id %}">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center py-4">No exams yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

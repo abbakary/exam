@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Result | Drevas{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header"><strong>Summary</strong></div>
+      <div class="card-body">
+        <div class="mb-1"><strong>Driver:</strong> {{ result.dreva.full_name }}</div>
+        <div class="mb-1"><strong>Exam:</strong> {{ result.exam.title }}</div>
+        <div class="mb-1"><strong>Score:</strong> {% if result.obtained_marks %}{{ result.obtained_marks }}/{{ result.total_marks }} ({{ result.percentage|default:'-' }}%){% else %}-{% endif %}</div>
+        <div class="mb-1"><strong>Status:</strong> <span class="badge {% if result.status == 'passed' %}bg-success{% elif result.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ result.get_status_display }}</span></div>
+        <div class="mb-1"><strong>Exam Date:</strong> {{ result.exam_date|date:'Y-m-d H:i'|default:'-' }}</div>
+        <div><strong>Marked By:</strong> {{ result.marked_by|default:'-' }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header"><strong>Questions</strong></div>
+      <div class="card-body p-0">
+        <table class="table mb-0">
+          <thead><tr><th>#</th><th>Marks</th><th>Answer</th><th>Comments</th></tr></thead>
+          <tbody>
+            {% for q, resp in question_rows %}
+            <tr>
+              <td>{{ q.question_number }}</td>
+              <td>{% if resp and resp.marks_awarded %}{{ resp.marks_awarded }}/{{ q.marks }}{% else %}-/{{ q.marks }}{% endif %}</td>
+              <td class="small">{% if resp %}{{ resp.answer_text }}{% else %}-{% endif %}</td>
+              <td class="small">{% if resp %}{{ resp.comments|default:'-' }}{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

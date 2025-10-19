@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Results | Drevas{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-6 col-md-4">
+        <label class="form-label">Exam</label>
+        {{ form.exam }}
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label">Status</label>
+        {{ form.status }}
+      </div>
+      <div class="col-sm-6 col-md-3">
+        <label class="form-label">Driver</label>
+        {{ form.dreva }}
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" type="submit">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <strong>Results</strong>
+    <span class="text-muted">Total: {{ total_results }}</span>
+  </div>
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>Driver</th><th>Exam</th><th>Score</th><th>Status</th><th>Date</th><th></th></tr></thead>
+      <tbody>
+        {% for r in results %}
+        <tr>
+          <td>{{ r.dreva.full_name }}</td>
+          <td>{{ r.exam.title }}</td>
+          <td>{% if r.obtained_marks %}{{ r.obtained_marks }}/{{ r.total_marks }}{% else %}-{% endif %}</td>
+          <td><span class="badge {% if r.status == 'passed' %}bg-success{% elif r.status == 'failed' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ r.get_status_display }}</span></td>
+          <td>{{ r.exam_date|date:'Y-m-d H:i'|default:'-' }}</td>
+          <td class="text-end">
+            {% if r.assignment_id %}
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'marking:record_marks' assignment_id=r.assignment_id %}">Record</a>
+            {% endif %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'marking:result_detail' result_id=r.id %}">View</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center py-4">No results.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

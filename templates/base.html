@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Drevas Training System{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'assets/css/vendors/bootstrap.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/font-awesome.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/vendors/datatables.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/color-1.css' %}">
+  <link rel="stylesheet" href="{% static 'assets/css/responsive.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="{%- url 'core:dashboard' -%}">Drevas</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="mainNavbar">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'drevas:dreva_list' %}">Drivers</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'drevas:session_list' %}">Sessions</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'exams:exam_list' %}">Exams</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'marking:result_list' %}">Marking</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'core:organization_list' %}">Organizations</a></li>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+          {% if request.user.is_authenticated %}
+            <li class="nav-item"><span class="navbar-text me-3">{{ request.user.get_full_name|default:request.user.username }}</span></li>
+            <li class="nav-item"><a class="btn btn-outline-primary" href="{% url 'core:logout' %}">Logout</a></li>
+          {% else %}
+            <li class="nav-item"><a class="btn btn-primary" href="{% url 'core:login' %}">Login</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    {% include 'partials/messages.html' %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="{% static 'assets/js/bootstrap/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/js/config.js' %}"></script>
+  <script src="{% static 'js/custom.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Exams | Drevas{% endblock %}
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-sm-6 col-md-4">
+        <label class="form-label">Session</label>
+        <select name="session" class="form-select">
+          <option value="">All</option>
+          {% for s in sessions %}
+            <option value="{{ s.id }}" {% if selected_session == s.id|stringformat:'s' %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-sm-6 col-md-4">
+        <label class="form-label">Search</label>
+        <input type="text" name="search" value="{{ request.GET.search }}" class="form-control" placeholder="Title or subject" />
+      </div>
+      <div class="col-md-2">
+        <button class="btn btn-primary w-100" type="submit">Filter</button>
+      </div>
+      <div class="col-md-2 text-md-end">
+        <a href="{% url 'exams:exam_create' %}" class="btn btn-outline-primary">Create Exam</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <table class="table mb-0">
+      <thead><tr><th>Title</th><th>Subject</th><th>Session</th><th>Max Marks</th><th></th></tr></thead>
+      <tbody>
+        {% for e in exams %}
+        <tr>
+          <td>{{ e.title }}</td>
+          <td>{{ e.subject|default:'-' }}</td>
+          <td>{{ e.training_session.name }}</td>
+          <td>{{ e.max_marks }}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'exams:exam_detail' exam_id=e.id %}">View</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center py-4">No exams.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
