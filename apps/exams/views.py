@@ -169,6 +169,60 @@ def exam_assign_view(request, exam_id):
     return render(request, 'exams/exam_assign.html', context)
 
 @login_required
+def exam_take_view(request, assignment_id):
+    """Allow a student to take an exam."""
+    try:
+        user_role = request.user.role
+        organization = user_role.organization
+    except UserRole.DoesNotExist:
+        return redirect('core:login')
+
+    assignment = get_object_or_404(
+        ExamAssignment,
+        id=assignment_id,
+        exam__training_session__organization=organization
+    )
+
+    exam = assignment.exam
+    questions = ExamQuestion.objects.filter(exam=exam).order_by('section', 'question_number')
+
+    if request.method == 'POST':
+        # Process exam submission
+        student_name = request.POST.get('name', '')
+        student_id = request.POST.get('id', '')
+        email = request.POST.get('email', '')
+
+        # Collect answers
+        answers = {}
+        for question in questions:
+            answer_key = f'q{question.id}'
+            answer = request.POST.get(answer_key, '').strip()
+            if answer:
+                answers[question.id] = {
+                    'answer': answer,
+                    'question_type': question.question_type,
+                    'question_text': question.question_text,
+                }
+
+        # TODO: Save answers to database (create ExamResponse model if needed)
+        # For now, show success message
+        context = {
+            'success': True,
+            'exam': exam,
+            'student_name': student_name,
+            'answers_submitted': len(answers),
+            'total_questions': questions.count(),
+        }
+        return render(request, 'exams/exam_submitted.html', context)
+
+    context = {
+        'exam': exam,
+        'assignment': assignment,
+        'questions': questions,
+    }
+    return render(request, 'exams/exam_take.html', context)
+
+@login_required
 def generate_exam_paper_view(request, assignment_id):
     """Generate PDF exam paper for a dreva."""
     try:
@@ -176,13 +230,13 @@ def generate_exam_paper_view(request, assignment_id):
         organization = user_role.organization
     except UserRole.DoesNotExist:
         return redirect('core:login')
-    
+
     assignment = get_object_or_404(
         ExamAssignment,
         id=assignment_id,
         exam__training_session__organization=organization
     )
-    
+
     pdf_bytes = generate_exam_paper_pdf(assignment)
 
     # Save PDF to assignment if not already saved or if regeneration is desired
