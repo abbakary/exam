@@ -239,27 +239,42 @@
             {% elif user_role.role == 'trainer' %}
             <div class="row">
               <div class="col-xl-4 col-md-6">
-                <div class="card"><div class="card-body">
-                  <div class="product-cost d-flex align-items-center gap-3">
-                    <div class="product-icon bg-primary-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#task-square"></use></svg></div>
-                    <div><span class="f-w-500 f-14 mb-0">Pending Assignments</span><h2 class="f-w-600">{{ pending_exams }}</h2></div>
-                  </div>
+                <div class="card height-equal"><div class="card-body">
+                  <ul class="product-costing">
+                    <li class="product-cost">
+                      <div class="product-icon bg-primary-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#task-square"></use></svg></div>
+                      <div><span class="f-w-500 f-14 mb-0">Pending Assignments</span>
+                        <h2 class="f-w-600">{{ pending_exams|default:0 }}</h2>
+                      </div>
+                    </li>
+                    <li><span class="f-light f-14 f-w-500">Assignments waiting to be marked</span></li>
+                  </ul>
                 </div></div>
               </div>
               <div class="col-xl-4 col-md-6">
-                <div class="card"><div class="card-body">
-                  <div class="product-cost d-flex align-items-center gap-3">
-                    <div class="product-icon bg-warning-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#activity"></use></svg></div>
-                    <div><span class="f-w-500 f-14 mb-0">Marked Exams</span><h2 class="f-w-600">{{ marked_exams }}</h2></div>
-                  </div>
+                <div class="card height-equal"><div class="card-body">
+                  <ul class="product-costing">
+                    <li class="product-cost">
+                      <div class="product-icon bg-warning-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#activity"></use></svg></div>
+                      <div><span class="f-w-500 f-14 mb-0">Marked Exams</span>
+                        <h2 class="f-w-600">{{ marked_exams|default:0 }}</h2>
+                      </div>
+                    </li>
+                    <li><span class="f-light f-14 f-w-500">Includes passed and failed</span></li>
+                  </ul>
                 </div></div>
               </div>
               <div class="col-xl-4 col-md-6">
-                <div class="card"><div class="card-body">
-                  <div class="product-cost d-flex align-items-center gap-3">
-                    <div class="product-icon bg-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#people"></use></svg></div>
-                    <div><span class="f-w-500 f-14 mb-0">Organization</span><h2 class="f-w-600">{{ organization.name }}</h2></div>
-                  </div>
+                <div class="card height-equal"><div class="card-body">
+                  <ul class="product-costing">
+                    <li class="product-cost">
+                      <div class="product-icon bg-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#people"></use></svg></div>
+                      <div><span class="f-w-500 f-14 mb-0">Completed Assignments</span>
+                        <h2 class="f-w-600">{{ completed_assignments|default:0 }}</h2>
+                      </div>
+                    </li>
+                    <li><span class="f-light f-14 f-w-500">Finished by drevas</span></li>
+                  </ul>
                 </div></div>
               </div>
               <div class="col-12">
