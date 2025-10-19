@@ -70,7 +70,7 @@ def exam_detail_view(request, exam_id):
 
 @login_required
 def exam_create_view(request):
-    """Create a new exam."""
+    """Create a new exam with multiple questions and sections."""
     try:
         user_role = request.user.role
         if not user_role.is_trainer() and not user_role.is_admin():
@@ -78,22 +78,42 @@ def exam_create_view(request):
         organization = user_role.organization
     except UserRole.DoesNotExist:
         return redirect('core:login')
-    
+
     if request.method == 'POST':
         form = ExamForm(request.POST)
         formset = ExamQuestionFormSet(request.POST)
+
         if form.is_valid() and formset.is_valid():
             exam = form.save()
-            formset.instance = exam
-            formset.save()
+
+            # Process formset data
+            for form_instance in formset.forms:
+                if form_instance.cleaned_data.get('question_text'):
+                    question = form_instance.save(commit=False)
+                    question.exam = exam
+
+                    # Handle options as JSON
+                    options = form_instance.cleaned_data.get('options', '')
+                    if options:
+                        try:
+                            if isinstance(options, str):
+                                import json
+                                question.options = json.loads(options)
+                            else:
+                                question.options = options
+                        except (json.JSONDecodeError, ValueError):
+                            question.options = None
+
+                    question.save()
+
             return redirect('exams:exam_detail', exam_id=exam.id)
     else:
         form = ExamForm()
         form.fields['training_session'].queryset = TrainingSession.objects.filter(
             organization=organization
-        )
+        ).order_by('name')
         formset = ExamQuestionFormSet()
-    
+
     context = {
         'form': form,
         'formset': formset,
