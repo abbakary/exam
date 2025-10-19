@@ -359,9 +359,7 @@
             <select id="session-filter" name="session" class="form-select">
               <option value="">All Sessions</option>
               {% for session in sessions %}
-                <option value="{{ session.id }}" {% if session.id|stringformat:'s' == selected_session %}selected{% endif %}>
-                  {{ session.name }}
-                </option>
+                <option value="{{ session.id }}"{% if session.id|stringformat:"s" == selected_session %} selected{% endif %}>{{ session.name }}</option>
               {% endfor %}
             </select>
           </div>
