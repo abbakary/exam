@@ -1,29 +1,456 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}Exams{% endblock %}
-{% block page_header %}
-<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>Exams</h4></div><div class="col-6 text-end"><a class="btn btn-primary" href="{% url 'exams:exam_create' %}">Create Exam</a></div></div></div></div>
+{% block extra_css %}
+<style>
+  .exam-list-container {
+    background-color: #f8f9fa;
+    padding: 30px 0;
+  }
+
+  .exam-list-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .exam-list-header h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 2rem;
+  }
+
+  .btn-create-exam {
+    background: white;
+    color: #667eea;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+  }
+
+  .btn-create-exam:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  }
+
+  .filters-section {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .filter-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    align-items: flex-end;
+  }
+
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .filter-group label {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .filter-group select, .filter-group input {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  .filter-group select:focus, .filter-group input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .btn-filter {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .exams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+  }
+
+  .exam-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+  }
+
+  .exam-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+    transform: translateY(-5px);
+  }
+
+  .exam-card-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    position: relative;
+  }
+
+  .exam-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 5px 0;
+  }
+
+  .exam-card-subject {
+    font-size: 0.9rem;
+    opacity: 0.9;
+    margin: 0;
+  }
+
+  .exam-card-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(255, 255, 255, 0.25);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .exam-card-body {
+    padding: 20px;
+  }
+
+  .exam-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .exam-stat {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+  }
+
+  .exam-stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #667eea;
+  }
+
+  .exam-stat-label {
+    font-size: 0.85rem;
+    color: #718096;
+    margin-top: 4px;
+  }
+
+  .exam-info {
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .exam-info-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+    color: #4a5568;
+  }
+
+  .exam-info-item i {
+    color: #667eea;
+    width: 20px;
+    text-align: center;
+  }
+
+  .exam-info-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .exam-card-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-exam-action {
+    flex: 1;
+    padding: 10px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    text-align: center;
+  }
+
+  .btn-view {
+    background: #e0e7ff;
+    color: #667eea;
+  }
+
+  .btn-view:hover {
+    background: #667eea;
+    color: white;
+  }
+
+  .btn-assign {
+    background: #f0fdf4;
+    color: #22c55e;
+  }
+
+  .btn-assign:hover {
+    background: #22c55e;
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .empty-state i {
+    font-size: 4rem;
+    color: #cbd5e0;
+    margin-bottom: 20px;
+  }
+
+  .empty-state h3 {
+    color: #2d3748;
+    margin-bottom: 10px;
+  }
+
+  .empty-state p {
+    color: #718096;
+    margin-bottom: 20px;
+  }
+
+  .empty-state .btn-create-exam {
+    margin-top: 10px;
+  }
+
+  .session-filter-badge {
+    background: #e0e7ff;
+    color: #667eea;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 10px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .status-draft {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .status-published {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  @media (max-width: 768px) {
+    .exam-list-header {
+      flex-direction: column;
+      gap: 15px;
+      text-align: center;
+    }
+
+    .exam-list-header h1 {
+      font-size: 1.5rem;
+    }
+
+    .exams-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
 {% endblock %}
-{% block content %}
+
+{% block page_header %}
 <div class="container-fluid">
-  <div class="card"><div class="card-body">
-    <div class="table-responsive">
-      <table class="table">
-        <thead><tr><th>Title</th><th>Session</th><th>Subject</th><th>Actions</th></tr></thead>
-        <tbody>
-          {% for e in exams %}
-          <tr>
-            <td>{{ e.title }}</td>
-            <td>{{ e.training_session.name }}</td>
-            <td>{{ e.subject }}</td>
-            <td><a class="btn btn-sm btn-outline-primary" href="{% url 'exams:exam_detail' e.id %}">Open</a></td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="4">No exams yet.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+  <div class="page-title">
+    <div class="row">
+      <div class="col-12">
+        <h4>Exam Management</h4>
+      </div>
     </div>
-  </div></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="exam-list-container">
+  <div class="container-fluid">
+    <div class="exam-list-header">
+      <h1><i class="fa fa-file-text"></i> Exams</h1>
+      <a href="{% url 'exams:exam_create' %}" class="btn-create-exam">
+        <i class="fa fa-plus"></i> Create New Exam
+      </a>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+      <form method="get" class="filter-form">
+        <div class="filter-row">
+          <div class="filter-group">
+            <label for="session-filter">Filter by Session:</label>
+            <select id="session-filter" name="session" class="form-select">
+              <option value="">All Sessions</option>
+              {% for session in sessions %}
+                <option value="{{ session.id }}" {% if session.id|stringformat:'s' == selected_session %}selected{% endif %}>
+                  {{ session.name }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="search-filter">Search Exam:</label>
+            <input type="text" id="search-filter" name="search" class="form-control" placeholder="Search by title or subject..." value="{{ request.GET.search|default:'' }}">
+          </div>
+
+          <div class="filter-group">
+            <button type="submit" class="btn-filter">
+              <i class="fa fa-search"></i> Filter
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Exams Grid -->
+    {% if exams %}
+      <div class="exams-grid">
+        {% for exam in exams %}
+          <div class="exam-card">
+            <div class="exam-card-header">
+              <h3 class="exam-card-title">{{ exam.title }}</h3>
+              <p class="exam-card-subject">{{ exam.subject|default:"General" }}</p>
+              <div class="exam-card-badge">
+                <i class="fa fa-clock"></i> {{ exam.duration_minutes }} min
+              </div>
+            </div>
+
+            <div class="exam-card-body">
+              <!-- Stats -->
+              <div class="exam-stats">
+                <div class="exam-stat">
+                  <div class="exam-stat-value">{{ exam.get_question_count }}</div>
+                  <div class="exam-stat-label">Questions</div>
+                </div>
+                <div class="exam-stat">
+                  <div class="exam-stat-value">{{ exam.get_total_marks }}</div>
+                  <div class="exam-stat-label">Marks</div>
+                </div>
+              </div>
+
+              <!-- Info -->
+              <div class="exam-info">
+                <div class="exam-info-item">
+                  <i class="fa fa-graduation-cap"></i>
+                  <span>{{ exam.training_session.name }}</span>
+                </div>
+                <div class="exam-info-item">
+                  <i class="fa fa-percentage"></i>
+                  <span>Pass: {{ exam.passing_percentage }}%</span>
+                </div>
+                <div class="exam-info-item">
+                  <i class="fa fa-calendar"></i>
+                  <span>Created {{ exam.created_at|date:"M d, Y" }}</span>
+                </div>
+              </div>
+
+              {% if exam.description %}
+                <p class="text-muted" style="font-size: 0.9rem; margin-bottom: 15px; line-height: 1.5;">
+                  {{ exam.description|truncatewords:20 }}
+                </p>
+              {% endif %}
+
+              <!-- Actions -->
+              <div class="exam-card-actions">
+                <a href="{% url 'exams:exam_detail' exam.id %}" class="btn-exam-action btn-view">
+                  <i class="fa fa-eye"></i> View
+                </a>
+                <a href="{% url 'exams:exam_assign' exam.id %}" class="btn-exam-action btn-assign">
+                  <i class="fa fa-share"></i> Assign
+                </a>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <i class="fa fa-file-text"></i>
+        <h3>No Exams Found</h3>
+        <p>{% if selected_session %}No exams found for the selected session.{% else %}Create your first exam to get started!{% endif %}</p>
+        <a href="{% url 'exams:exam_create' %}" class="btn-create-exam">
+          <i class="fa fa-plus"></i> Create Exam
+        </a>
+      </div>
+    {% endif %}
+  </div>
 </div>
 {% endblock %}
