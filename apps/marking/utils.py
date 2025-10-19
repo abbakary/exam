@@ -7,6 +7,115 @@ from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, 
 from reportlab.lib import colors
 
 
+def generate_driver_report_pdf(dreva, results, enrollments, assignments):
+    """Generate a comprehensive driver report for trainers (PDF).
+
+    Sections:
+    - Driver details and organization
+    - Session enrollments
+    - Assignments overview
+    - Exam results table (excel-like)
+    """
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, topMargin=0.4*inch, bottomMargin=0.4*inch)
+    story = []
+
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('DriverTitle', parent=styles['Heading1'], fontSize=16, alignment=1)
+    h_style = ParagraphStyle('DriverHeading', parent=styles['Heading2'], fontSize=12)
+    n_style = ParagraphStyle('DriverNormal', parent=styles['Normal'], fontSize=9)
+
+    # Title
+    story.append(Paragraph('DRIVER TRAINER REPORT', title_style))
+    story.append(Spacer(1, 0.15*inch))
+
+    # Driver summary
+    summary_rows = [
+        [Paragraph('<b>Driver Name</b>', n_style), Paragraph(dreva.full_name or '-', n_style), Paragraph('<b>Driver ID</b>', n_style), Paragraph(dreva.driver_id or '-', n_style)],
+        [Paragraph('<b>Organization</b>', n_style), Paragraph(dreva.organization.name, n_style), Paragraph('<b>Status</b>', n_style), Paragraph(dreva.get_status_display(), n_style)],
+        [Paragraph('<b>Email</b>', n_style), Paragraph(dreva.email or '-', n_style), Paragraph('<b>Phone</b>', n_style), Paragraph(dreva.phone or '-', n_style)],
+    ]
+    summary = Table(summary_rows, colWidths=[1.2*inch, 2.2*inch, 1.0*inch, 2.0*inch])
+    summary.setStyle(TableStyle([
+        ('GRID', (0,0), (-1,-1), 0.5, colors.lightgrey),
+        ('BACKGROUND', (0,0), (-1,0), colors.whitesmoke),
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+    ]))
+    story.append(summary)
+    story.append(Spacer(1, 0.15*inch))
+
+    # Sessions
+    story.append(Paragraph('SESSIONS', h_style))
+    session_rows = [[Paragraph('<b>Name</b>', n_style), Paragraph('<b>Period</b>', n_style), Paragraph('<b>Start</b>', n_style), Paragraph('<b>End</b>', n_style)]]
+    if enrollments:
+        for e in enrollments:
+            s = e.training_session
+            session_rows.append([Paragraph(s.name, n_style), Paragraph(s.period or '-', n_style), Paragraph(str(s.start_date), n_style), Paragraph(str(s.end_date), n_style)])
+    else:
+        session_rows.append([Paragraph('-', n_style)]*4)
+    sessions_tbl = Table(session_rows, colWidths=[2.3*inch, 1.2*inch, 1.0*inch, 1.0*inch])
+    sessions_tbl.setStyle(TableStyle([
+        ('GRID', (0,0), (-1,-1), 0.5, colors.lightgrey),
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#f1f3f5')),
+    ]))
+    story.append(sessions_tbl)
+    story.append(Spacer(1, 0.15*inch))
+
+    # Assignments
+    story.append(Paragraph('ASSIGNMENTS', h_style))
+    assign_rows = [[Paragraph('<b>Exam</b>', n_style), Paragraph('<b>Status</b>', n_style), Paragraph('<b>Due</b>', n_style)]]
+    if assignments:
+        for a in assignments:
+            assign_rows.append([Paragraph(a.exam.title, n_style), Paragraph(a.get_status_display(), n_style), Paragraph(str(a.due_date) if a.due_date else '-', n_style)])
+    else:
+        assign_rows.append([Paragraph('-', n_style)]*3)
+    assign_tbl = Table(assign_rows, colWidths=[3.0*inch, 1.0*inch, 1.5*inch])
+    assign_tbl.setStyle(TableStyle([
+        ('GRID', (0,0), (-1,-1), 0.5, colors.lightgrey),
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#f1f3f5')),
+    ]))
+    story.append(assign_tbl)
+    story.append(Spacer(1, 0.15*inch))
+
+    # Results
+    story.append(Paragraph('EXAM RESULTS', h_style))
+    rows = [[
+        Paragraph('<b>Date</b>', n_style),
+        Paragraph('<b>Exam</b>', n_style),
+        Paragraph('<b>Subject</b>', n_style),
+        Paragraph('<b>Max</b>', n_style),
+        Paragraph('<b>Obtained</b>', n_style),
+        Paragraph('<b>%</b>', n_style),
+        Paragraph('<b>Status</b>', n_style),
+        Paragraph('<b>Marked By</b>', n_style),
+    ]]
+    if results:
+        for r in results:
+            rows.append([
+                Paragraph(r.exam_date.strftime('%Y-%m-%d %H:%M') if r.exam_date else '-', n_style),
+                Paragraph(r.exam.title, n_style),
+                Paragraph(r.exam.subject or '-', n_style),
+                Paragraph(str(r.total_marks), n_style),
+                Paragraph(str(r.obtained_marks) if r.obtained_marks is not None else '-', n_style),
+                Paragraph(f"{r.percentage:.2f}" if r.percentage is not None else '-', n_style),
+                Paragraph(r.get_status_display(), n_style),
+                Paragraph(r.marked_by or '-', n_style),
+            ])
+    else:
+        rows.append([Paragraph('-', n_style)]*8)
+    tbl = Table(rows, colWidths=[1.1*inch, 1.7*inch, 1.4*inch, 0.6*inch, 0.9*inch, 0.6*inch, 0.9*inch, 1.0*inch])
+    tbl.setStyle(TableStyle([
+        ('GRID', (0,0), (-1,-1), 0.5, colors.lightgrey),
+        ('BACKGROUND', (0,0), (-1,0), colors.HexColor('#e9ecef')),
+        ('VALIGN', (0,0), (-1,-1), 'TOP'),
+    ]))
+    story.append(tbl)
+
+    doc.build(story)
+    buffer.seek(0)
+    return buffer.getvalue()
+
+
 def generate_marked_exam_pdf(result):
     """Generate a marked exam PDF summarizing marks and annotating questions.
 
