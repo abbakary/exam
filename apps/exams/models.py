@@ -50,6 +50,7 @@ class ExamQuestion(models.Model):
     question_number = models.IntegerField()
     question_text = models.TextField()
     question_type = models.CharField(max_length=20, choices=QUESTION_TYPE_CHOICES, default='short_answer')
+    section = models.CharField(max_length=255, blank=True, default='')
     marks = models.IntegerField(default=1)
     options = models.JSONField(null=True, blank=True, help_text="For MCQ: ['A', 'B', 'C', 'D']")
     correct_answer = models.CharField(max_length=255, blank=True, null=True)
