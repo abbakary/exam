@@ -21,17 +21,18 @@ class ExamQuestionForm(forms.ModelForm):
     """Form for exam questions."""
     class Meta:
         model = ExamQuestion
-        fields = ['question_number', 'question_text', 'question_type', 'marks', 'options', 'correct_answer']
+        fields = ['section', 'question_number', 'question_text', 'question_type', 'marks', 'options', 'correct_answer']
         widgets = {
+            'section': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Vehicle Inspection & Safety'}),
             'question_number': forms.NumberInput(attrs={'class': 'form-control'}),
             'question_text': forms.Textarea(attrs={'class': 'form-control', 'rows': 3}),
             'question_type': forms.Select(attrs={'class': 'form-control'}),
             'marks': forms.NumberInput(attrs={'class': 'form-control'}),
-            'options': forms.Textarea(attrs={'class': 'form-control', 'rows': 2}),
+            'options': forms.Textarea(attrs={'class': 'form-control', 'rows': 2, 'placeholder': "For MCQ, JSON like ['A','B','C','D']"}),
             'correct_answer': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
-ExamQuestionFormSet = inlineformset_factory(Exam, ExamQuestion, form=ExamQuestionForm, extra=1)
+ExamQuestionFormSet = inlineformset_factory(Exam, ExamQuestion, form=ExamQuestionForm, extra=1, can_delete=True)
 
 class ExamAssignmentForm(forms.ModelForm):
     """Form for assigning exams to drevas."""

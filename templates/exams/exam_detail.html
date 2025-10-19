@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Exam: {{ exam.title }}{% endblock %}
+{% block page_header %}
+<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>{{ exam.title }}</h4></div><div class="col-6 text-end"><a class="btn btn-outline-secondary" href="{% url 'exams:exam_list' %}">Back</a> <a class="btn btn-primary" href="{% url 'exams:exam_assign' exam.id %}">Assign Exam</a></div></div></div></div>
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-xl-6">
+      <div class="card"><div class="card-body">
+        <h6 class="mb-3">Details</h6>
+        <ul class="list-unstyled mb-0">
+          <li><strong>Subject:</strong> {{ exam.subject }}</li>
+          <li><strong>Session:</strong> {{ exam.training_session.name }}</li>
+          <li><strong>Max Marks:</strong> {{ exam.max_marks }}</li>
+          <li><strong>Duration:</strong> {{ exam.duration_minutes }} min</li>
+          <li><strong>Passing %:</strong> {{ exam.passing_percentage }}%</li>
+        </ul>
+      </div></div>
+    </div>
+    <div class="col-xl-6">
+      <div class="card"><div class="card-body">
+        <h6 class="mb-3">Questions</h6>
+        <ol class="mb-0">
+          {% for q in questions %}
+          <li class="mb-2"><strong>Q{{ q.question_number }}:</strong> {{ q.question_text }} <span class="badge bg-light text-dark ms-2">{{ q.marks }} marks</span></li>
+          {% empty %}
+          <li>No questions.</li>
+          {% endfor %}
+        </ol>
+      </div></div>
+    </div>
+    <div class="col-12">
+      <div class="card"><div class="card-body">
+        <h6 class="mb-3">Assignments ({{ total_assignments }})</h6>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Dreva</th><th>Due</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for a in assignments %}
+              <tr><td>{{ a.dreva.full_name }} ({{ a.dreva.driver_id }})</td><td>{{ a.due_date|default:'-' }}</td><td>{{ a.get_status_display }}</td></tr>
+              {% empty %}
+              <tr><td colspan="3">No assignments</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

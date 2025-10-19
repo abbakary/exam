@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Assign: {{ exam.title }}{% endblock %}
+{% block page_header %}
+<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>Assign Exam: {{ exam.title }}</h4></div><div class="col-6 text-end"><a class="btn btn-outline-secondary" href="{% url 'exams:exam_detail' exam.id %}">Back</a></div></div></div></div>
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <div class="card"><div class="card-body">
+    <form method="post">{% csrf_token %}
+      <div class="mb-3">{{ form.due_date.label_tag }}{{ form.due_date }}</div>
+      <div class="mb-3"><strong>{{ form.drevas.label }}</strong><div class="d-block">{{ form.drevas }}</div></div>
+      <button class="btn btn-primary" type="submit">Assign</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ action }} Exam{% endblock %}
+{% block page_header %}
+<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>{{ action }} Exam</h4></div><div class="col-6 text-end"><a class="btn btn-outline-secondary" href="{% url 'exams:exam_list' %}">Back to list</a></div></div></div></div>
+{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="row">
+      <div class="col-xl-6">
+        <div class="card"><div class="card-body">
+          {{ form.non_field_errors }}
+          <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
+          <div class="mb-3">{{ form.subject.label_tag }}{{ form.subject }}</div>
+          <div class="mb-3">{{ form.training_session.label_tag }}{{ form.training_session }}</div>
+          <div class="row">
+            <div class="col-md-4 mb-3">{{ form.max_marks.label_tag }}{{ form.max_marks }}</div>
+            <div class="col-md-4 mb-3">{{ form.duration_minutes.label_tag }}{{ form.duration_minutes }}</div>
+            <div class="col-md-4 mb-3">{{ form.passing_percentage.label_tag }}{{ form.passing_percentage }}</div>
+          </div>
+          <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
+        </div></div>
+      </div>
+      <div class="col-xl-6">
+        <div class="card"><div class="card-header"><h5 class="mb-0">Questions</h5></div>
+          <div class="card-body">
+            {{ formset.management_form }}
+            {% for qform in formset %}
+              <div class="border rounded p-3 mb-3">
+                {{ qform.non_field_errors }}
+                <div class="row">
+                  <div class="col-md-3 mb-2">{{ qform.question_number.label_tag }}{{ qform.question_number }}</div>
+                  <div class="col-md-9 mb-2">{{ qform.question_text.label_tag }}{{ qform.question_text }}</div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4 mb-2">{{ qform.question_type.label_tag }}{{ qform.question_type }}</div>
+                  <div class="col-md-4 mb-2">{{ qform.marks.label_tag }}{{ qform.marks }}</div>
+                  <div class="col-md-4 mb-2">{{ qform.correct_answer.label_tag }}{{ qform.correct_answer }}</div>
+                </div>
+                <div class="mb-2">{{ qform.options.label_tag }}{{ qform.options }}</div>
+              </div>
+            {% endfor %}
+            <p class="text-muted mb-0">To add more questions, submit and edit later.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-end"><button class="btn btn-primary" type="submit">{{ action }}</button></div>
+  </form>
+</div>
+{% endblock %}

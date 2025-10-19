@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block page_header %}
+<div class="container-fluid">
+  <div class="page-title">
+    <div class="row">
+      <div class="col-6"><h4>Dashboard</h4></div>
+      <div class="col-6">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}"><svg class="stroke-icon"><use href="{% static 'assets/svg/icon-sprite.svg' %}#stroke-home"></use></svg></a></li>
+          <li class="breadcrumb-item">Home</li>
+          <li class="breadcrumb-item active">Overview</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  {% if user_role.role == 'admin' %}
+  <div class="row">
+    <div class="col-xl-3 col-md-6">
+      <div class="card"><div class="card-body">
+        <div class="product-cost d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="product-icon bg-primary-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#people"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Total Drevas</span><h2 class="f-w-600">{{ total_drevas }}</h2></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card"><div class="card-body">
+        <div class="product-cost d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="product-icon bg-warning-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#task-square"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Training Sessions</span><h2 class="f-w-600">{{ total_sessions }}</h2></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card"><div class="card-body">
+        <div class="product-cost d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="product-icon bg-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#activity"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Exams</span><h2 class="f-w-600">{{ total_exams }}</h2></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+      <div class="card"><div class="card-body">
+        <div class="product-cost d-flex align-items-center justify-content-between">
+          <div class="d-flex align-items-center gap-3">
+            <div class="product-icon bg-danger-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#money-recive"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Results</span><h2 class="f-w-600">{{ total_results }}</h2></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-xxl-6 box-col-12">
+      <div class="card height-equal">
+        <div class="card-header total-revenue card-no-border"><h4>Recent Drevas</h4></div>
+        <div class="card-body pt-0">
+          <div class="table-order table-responsive custom-scrollbar">
+            <table class="order-table w-100">
+              <thead><tr><th>Name</th><th>Driver ID</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for d in recent_drevas %}
+                <tr>
+                  <td>{{ d.full_name }}</td>
+                  <td>{{ d.driver_id }}</td>
+                  <td><span class="badge rounded-pill {% if d.status == 'passed' %}badge-light-primary{% elif d.status == 'failed' %}badge-light-danger{% elif d.status == 'in_training' %}badge-light-warning{% else %}badge-light-secondary{% endif %}">{{ d.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No drevas yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-xxl-6 col-md-12 box-col-12">
+      <div class="card height-equal">
+        <div class="card-header total-revenue card-no-border">
+          <h4>Latest Results</h4>
+        </div>
+        <div class="card-body pt-0">
+          <div class="table-order table-responsive custom-scrollbar">
+            <table class="latest-orders w-100">
+              <thead><tr><th>Dreva</th><th>Exam</th><th>Score</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for r in recent_results %}
+                <tr>
+                  <td>{{ r.dreva.full_name }}<div class="f-light f-12">{{ r.dreva.driver_id }}</div></td>
+                  <td>{{ r.exam.title }}<div class="f-light f-12">{{ r.exam.training_session.name }}</div></td>
+                  <td>{{ r.obtained_marks }}/{{ r.total_marks }}</td>
+                  <td><span class="badge rounded-pill {% if r.status == 'passed' %}badge-light-primary{% elif r.status == 'failed' %}badge-light-danger{% else %}badge-light-secondary{% endif %}">{{ r.get_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No results yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% elif user_role.role == 'trainer' %}
+  <div class="row">
+    <div class="col-xl-4 col-md-6">
+      <div class="card height-equal"><div class="card-body">
+        <ul class="product-costing">
+          <li class="product-cost">
+            <div class="product-icon bg-primary-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#task-square"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Pending Assignments</span>
+              <h2 class="f-w-600">{{ pending_exams|default:0 }}</h2>
+            </div>
+          </li>
+          <li><span class="f-light f-14 f-w-500">Assignments waiting to be marked</span></li>
+        </ul>
+      </div></div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="card height-equal"><div class="card-body">
+        <ul class="product-costing">
+          <li class="product-cost">
+            <div class="product-icon bg-warning-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#activity"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Marked Exams</span>
+              <h2 class="f-w-600">{{ marked_exams|default:0 }}</h2>
+            </div>
+          </li>
+          <li><span class="f-light f-14 f-w-500">Includes passed and failed</span></li>
+        </ul>
+      </div></div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+      <div class="card height-equal"><div class="card-body">
+        <ul class="product-costing">
+          <li class="product-cost">
+            <div class="product-icon bg-light"><svg><use href="{% static 'assets/svg/icon-sprite.svg' %}#people"></use></svg></div>
+            <div><span class="f-w-500 f-14 mb-0">Completed Assignments</span>
+              <h2 class="f-w-600">{{ completed_assignments|default:0 }}</h2>
+            </div>
+          </li>
+          <li><span class="f-light f-14 f-w-500">Finished by drevas</span></li>
+        </ul>
+      </div></div>
+    </div>
+    <div class="col-12">
+      <div class="card height-equal">
+        <div class="card-header total-revenue card-no-border"><h4>Recent Assignments</h4></div>
+        <div class="card-body pt-0">
+          <div class="table-order table-responsive custom-scrollbar">
+            <table class="order-table w-100">
+              <thead><tr><th>Dreva</th><th>Exam</th><th>Status</th><th>Assigned</th></tr></thead>
+              <tbody>
+                {% for a in recent_assignments %}
+                <tr>
+                  <td>{{ a.dreva.full_name }}</td>
+                  <td>{{ a.exam.title }}</td>
+                  <td><span class="badge rounded-pill {% if a.status == 'marked' %}badge-light-primary{% elif a.status == 'completed' %}badge-light-warning{% else %}badge-light-secondary{% endif %}">{{ a.get_status_display }}</span></td>
+                  <td>{{ a.assigned_date|date:'Y-m-d H:i' }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No assignments.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="row"><div class="col-12"><div class="card"><div class="card-body"><h5 class="mb-0">Welcome to the dashboard.</h5></div></div></div></div>
+  {% endif %}
+</div>
+{% endblock %}
