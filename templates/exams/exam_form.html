@@ -1,53 +1,760 @@
 {% extends 'base.html' %}
 {% load static %}
 {% block title %}{{ action }} Exam{% endblock %}
-{% block page_header %}
-<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>{{ action }} Exam</h4></div><div class="col-6 text-end"><a class="btn btn-outline-secondary" href="{% url 'exams:exam_list' %}">Back to list</a></div></div></div></div>
+{% block extra_css %}
+<style>
+  .exam-builder-container {
+    background-color: #f8f9fa;
+    padding: 30px 0;
+  }
+
+  .exam-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+  }
+
+  .exam-header h1 {
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    font-size: 2rem;
+  }
+
+  .exam-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1rem;
+  }
+
+  .exam-info-card {
+    background: white;
+    border-radius: 10px;
+    padding: 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border-left: 4px solid #667eea;
+  }
+
+  .exam-info-card h5 {
+    color: #2d3748;
+    font-weight: 600;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .exam-info-card h5 i {
+    font-size: 1.25rem;
+    color: #667eea;
+  }
+
+  .form-row-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .form-group-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-group-wrapper label {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .form-control, .form-select, textarea.form-control {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus, .form-select:focus, textarea.form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .sections-container {
+    background: white;
+    border-radius: 10px;
+    padding: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .sections-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .sections-header h5 {
+    margin: 0;
+    color: #2d3748;
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+
+  .section-card {
+    background: #f8f9fa;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 25px;
+    margin-bottom: 25px;
+    transition: all 0.3s ease;
+  }
+
+  .section-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+  }
+
+  .section-title-input {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .section-title-input input {
+    flex: 1;
+    font-weight: 600;
+    font-size: 1.1rem;
+    color: #2d3748;
+  }
+
+  .btn-remove-section {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+
+  .questions-list {
+    margin-top: 15px;
+  }
+
+  .question-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .question-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+  }
+
+  .question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    gap: 15px;
+  }
+
+  .question-number-badge {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .question-actions {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-remove-question, .btn-edit-question {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+  }
+
+  .options-group {
+    background: #f0f4ff;
+    padding: 15px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+  }
+
+  .option-input {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .option-input input {
+    flex: 1;
+  }
+
+  .btn-add-option {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    margin-top: 10px;
+  }
+
+  .add-question-section {
+    background: #f0f4ff;
+    border: 2px dashed #667eea;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin-top: 20px;
+    transition: all 0.3s ease;
+  }
+
+  .add-question-section:hover {
+    background: #f5f7ff;
+    border-color: #764ba2;
+  }
+
+  .btn-add-question {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-add-question:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-add-section {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-bottom: 30px;
+  }
+
+  .btn-add-section:hover {
+    background: #667eea;
+    color: white;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    padding: 30px 0;
+    border-top: 2px solid #e2e8f0;
+    margin-top: 30px;
+  }
+
+  .btn-primary-exam {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+  }
+
+  .btn-primary-exam:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-secondary-exam {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+    padding: 10px 30px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary-exam:hover {
+    background: #f0f4ff;
+  }
+
+  .question-type-label {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #667eea;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-left: 10px;
+  }
+
+  .tab-content {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .stat-item {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  .error-message {
+    background: #fee;
+    color: #c33;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border-left: 4px solid #c33;
+  }
+
+  .success-message {
+    background: #efe;
+    color: #3c3;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 15px;
+    border-left: 4px solid #3c3;
+  }
+
+  @media (max-width: 768px) {
+    .form-grid-2, .form-grid-3 {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row-wrapper {
+      grid-template-columns: 1fr;
+    }
+
+    .section-title-input {
+      flex-direction: column;
+    }
+
+    .question-header {
+      flex-direction: column;
+    }
+
+    .form-actions {
+      flex-direction: column;
+    }
+  }
+</style>
 {% endblock %}
-{% block content %}
+
+{% block page_header %}
 <div class="container-fluid">
-  <form method="post" novalidate>
-    {% csrf_token %}
+  <div class="page-title">
     <div class="row">
-      <div class="col-xl-6">
-        <div class="card"><div class="card-body">
-          {{ form.non_field_errors }}
-          <div class="mb-3">{{ form.title.label_tag }}{{ form.title }}</div>
-          <div class="mb-3">{{ form.subject.label_tag }}{{ form.subject }}</div>
-          <div class="mb-3">{{ form.training_session.label_tag }}{{ form.training_session }}</div>
-          <div class="row">
-            <div class="col-md-4 mb-3">{{ form.max_marks.label_tag }}{{ form.max_marks }}</div>
-            <div class="col-md-4 mb-3">{{ form.duration_minutes.label_tag }}{{ form.duration_minutes }}</div>
-            <div class="col-md-4 mb-3">{{ form.passing_percentage.label_tag }}{{ form.passing_percentage }}</div>
-          </div>
-          <div class="mb-3">{{ form.description.label_tag }}{{ form.description }}</div>
-        </div></div>
+      <div class="col-6">
+        <h4>{{ action }} Exam</h4>
       </div>
-      <div class="col-xl-6">
-        <div class="card"><div class="card-header"><h5 class="mb-0">Questions</h5></div>
-          <div class="card-body">
-            {{ formset.management_form }}
-            {% for qform in formset %}
-              <div class="border rounded p-3 mb-3">
-                {{ qform.non_field_errors }}
-                <div class="row">
-                  <div class="col-md-3 mb-2">{{ qform.question_number.label_tag }}{{ qform.question_number }}</div>
-                  <div class="col-md-9 mb-2">{{ qform.question_text.label_tag }}{{ qform.question_text }}</div>
+      <div class="col-6 text-end">
+        <a class="btn btn-outline-secondary" href="{% url 'exams:exam_list' %}">Back to List</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="exam-builder-container">
+  <div class="container-fluid">
+    <div class="exam-header">
+      <h1>{{ action }} Exam Paper</h1>
+      <p>Create a comprehensive exam with multiple questions, sections, and different question types</p>
+    </div>
+
+    {% if form.non_field_errors %}
+      <div class="error-message">
+        {% for error in form.non_field_errors %}
+          <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" id="exam-form" novalidate>
+      {% csrf_token %}
+
+      <!-- Exam Basic Information -->
+      <div class="exam-info-card">
+        <h5><i class="fa fa-info-circle"></i> Exam Information</h5>
+
+        <div class="form-row-wrapper">
+          <div class="form-group-wrapper">
+            <label for="{{ form.title.id_for_label }}">Exam Title *</label>
+            {{ form.title }}
+            {% if form.title.errors %}<small class="text-danger">{{ form.title.errors.0 }}</small>{% endif %}
+          </div>
+
+          <div class="form-group-wrapper">
+            <label for="{{ form.subject.id_for_label }}">Subject</label>
+            {{ form.subject }}
+            {% if form.subject.errors %}<small class="text-danger">{{ form.subject.errors.0 }}</small>{% endif %}
+          </div>
+
+          <div class="form-group-wrapper">
+            <label for="{{ form.training_session.id_for_label }}">Training Session *</label>
+            {{ form.training_session }}
+            {% if form.training_session.errors %}<small class="text-danger">{{ form.training_session.errors.0 }}</small>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-row-wrapper">
+          <div class="form-group-wrapper">
+            <label for="{{ form.max_marks.id_for_label }}">Maximum Marks *</label>
+            {{ form.max_marks }}
+            {% if form.max_marks.errors %}<small class="text-danger">{{ form.max_marks.errors.0 }}</small>{% endif %}
+          </div>
+
+          <div class="form-group-wrapper">
+            <label for="{{ form.duration_minutes.id_for_label }}">Duration (Minutes) *</label>
+            {{ form.duration_minutes }}
+            {% if form.duration_minutes.errors %}<small class="text-danger">{{ form.duration_minutes.errors.0 }}</small>{% endif %}
+          </div>
+
+          <div class="form-group-wrapper">
+            <label for="{{ form.passing_percentage.id_for_label }}">Passing Percentage *</label>
+            {{ form.passing_percentage }}
+            {% if form.passing_percentage.errors %}<small class="text-danger">{{ form.passing_percentage.errors.0 }}</small>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-group-wrapper">
+          <label for="{{ form.description.id_for_label }}">Description</label>
+          {{ form.description }}
+          {% if form.description.errors %}<small class="text-danger">{{ form.description.errors.0 }}</small>{% endif %}
+        </div>
+      </div>
+
+      <!-- Exam Statistics -->
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-number" id="total-questions">0</div>
+          <div class="stat-label">Total Questions</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="total-marks">0</div>
+          <div class="stat-label">Total Marks</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number" id="total-sections">0</div>
+          <div class="stat-label">Sections</div>
+        </div>
+      </div>
+
+      <!-- Sections and Questions -->
+      <div class="sections-container">
+        <div class="sections-header">
+          <h5><i class="fa fa-th-list"></i> Questions & Sections</h5>
+          <button type="button" class="btn-add-section" onclick="addNewSection()">
+            <i class="fa fa-plus"></i> Add Section
+          </button>
+        </div>
+
+        <div id="sections-wrapper">
+          {{ formset.management_form }}
+          {% for qform in formset %}
+            {% if not qform.instance.pk or not qform.DELETE %}
+              <div class="section-card" data-section-id="{{ qform.instance.id|default:'new' }}">
+                <div class="section-title-input">
+                  <input type="text" class="form-control section-title-field" placeholder="e.g., Section 1: Vehicle Inspection & Safety" value="{{ qform.section.value|default:'' }}">
+                  <button type="button" class="btn btn-danger btn-remove-section" onclick="removeSection(this)">
+                    <i class="fa fa-trash"></i> Remove
+                  </button>
                 </div>
-                <div class="row">
-                  <div class="col-md-4 mb-2">{{ qform.question_type.label_tag }}{{ qform.question_type }}</div>
-                  <div class="col-md-4 mb-2">{{ qform.marks.label_tag }}{{ qform.marks }}</div>
-                  <div class="col-md-4 mb-2">{{ qform.correct_answer.label_tag }}{{ qform.correct_answer }}</div>
+
+                <div class="questions-list" data-section-wrapper="true">
+                  <div class="question-card">
+                    <div class="question-header">
+                      <div>
+                        <span class="question-number-badge">Q {{ qform.question_number.value|default:'1' }}</span>
+                        <span class="question-type-label">{{ qform.question_type.value|default:'short_answer' }}</span>
+                      </div>
+                      <div class="question-actions">
+                        <button type="button" class="btn btn-sm btn-danger btn-remove-question" onclick="removeQuestion(this)">
+                          <i class="fa fa-trash"></i> Remove
+                        </button>
+                      </div>
+                    </div>
+
+                    <div style="display: none;" class="formset-row">
+                      {{ qform.section }}
+                      {{ qform.question_number }}
+                      {{ qform.DELETE }}
+                    </div>
+
+                    <div class="form-group-wrapper" style="margin-bottom: 15px;">
+                      <label>Question Text</label>
+                      {{ qform.question_text }}
+                      {% if qform.question_text.errors %}<small class="text-danger">{{ qform.question_text.errors.0 }}</small>{% endif %}
+                    </div>
+
+                    <div class="form-grid-3">
+                      <div class="form-group-wrapper">
+                        <label>Question Type</label>
+                        {{ qform.question_type }}
+                        {% if qform.question_type.errors %}<small class="text-danger">{{ qform.question_type.errors.0 }}</small>{% endif %}
+                      </div>
+
+                      <div class="form-group-wrapper">
+                        <label>Marks</label>
+                        {{ qform.marks }}
+                        {% if qform.marks.errors %}<small class="text-danger">{{ qform.marks.errors.0 }}</small>{% endif %}
+                      </div>
+
+                      <div class="form-group-wrapper">
+                        <label>Correct Answer</label>
+                        {{ qform.correct_answer }}
+                        {% if qform.correct_answer.errors %}<small class="text-danger">{{ qform.correct_answer.errors.0 }}</small>{% endif %}
+                      </div>
+                    </div>
+
+                    <div class="form-group-wrapper" style="margin-bottom: 0;">
+                      <label>Options (for MCQ/True-False)</label>
+                      {{ qform.options }}
+                      <small class="text-muted">For MCQ, enter as JSON: ["A","B","C","D"]. For True/False: ["True","False"]</small>
+                      {% if qform.options.errors %}<small class="text-danger">{{ qform.options.errors.0 }}</small>{% endif %}
+                    </div>
+                  </div>
+
+                  <div class="add-question-section">
+                    <button type="button" class="btn-add-question" onclick="addQuestionToSection(this)">
+                      <i class="fa fa-plus"></i> Add Question
+                    </button>
+                  </div>
                 </div>
-                <div class="mb-2">{{ qform.options.label_tag }}{{ qform.options }}</div>
               </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+
+        {% if formset.non_form_errors %}
+          <div class="error-message">
+            {% for error in formset.non_form_errors %}
+              <div>{{ error }}</div>
             {% endfor %}
-            <p class="text-muted mb-0">To add more questions, submit and edit later.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Form Actions -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary-exam">
+          <i class="fa fa-check"></i> {{ action }} Exam
+        </button>
+        <a href="{% url 'exams:exam_list' %}" class="btn-secondary-exam">
+          <i class="fa fa-times"></i> Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Update statistics
+  function updateStats() {
+    const totalQuestions = document.querySelectorAll('.question-card').length;
+    const totalSections = document.querySelectorAll('.section-card').length;
+
+    let totalMarks = 0;
+    document.querySelectorAll('[name$="-marks"]').forEach(field => {
+      totalMarks += parseInt(field.value) || 0;
+    });
+
+    document.getElementById('total-questions').textContent = totalQuestions;
+    document.getElementById('total-marks').textContent = totalMarks;
+    document.getElementById('total-sections').textContent = totalSections;
+  }
+
+  // Add new section
+  function addNewSection() {
+    const wrapper = document.getElementById('sections-wrapper');
+    const sectionCount = wrapper.querySelectorAll('.section-card').length;
+    const newSectionHtml = `
+      <div class="section-card" data-section-id="new">
+        <div class="section-title-input">
+          <input type="text" class="form-control section-title-field" placeholder="e.g., Section ${sectionCount + 1}: Topic Name">
+          <button type="button" class="btn btn-danger btn-remove-section" onclick="removeSection(this)">
+            <i class="fa fa-trash"></i> Remove
+          </button>
+        </div>
+        <div class="questions-list" data-section-wrapper="true">
+          <div class="add-question-section">
+            <button type="button" class="btn-add-question" onclick="addQuestionToSection(this)">
+              <i class="fa fa-plus"></i> Add First Question
+            </button>
           </div>
         </div>
       </div>
-    </div>
-    <div class="text-end"><button class="btn btn-primary" type="submit">{{ action }}</button></div>
-  </form>
-</div>
+    `;
+    wrapper.insertAdjacentHTML('beforeend', newSectionHtml);
+    updateStats();
+  }
+
+  // Add question to section
+  function addQuestionToSection(button) {
+    const section = button.closest('.section-card');
+    const questionsList = section.querySelector('.questions-list');
+    const sectionTitle = section.querySelector('.section-title-field').value || 'General';
+    const questionCount = questionsList.querySelectorAll('.question-card').length + 1;
+
+    const newQuestionHtml = `
+      <div class="question-card">
+        <div class="question-header">
+          <div>
+            <span class="question-number-badge">Q ${questionCount}</span>
+            <span class="question-type-label">short_answer</span>
+          </div>
+          <div class="question-actions">
+            <button type="button" class="btn btn-sm btn-danger btn-remove-question" onclick="removeQuestion(this)">
+              <i class="fa fa-trash"></i> Remove
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group-wrapper" style="margin-bottom: 15px;">
+          <label>Question Text</label>
+          <textarea class="form-control" name="question_text" rows="2" placeholder="Enter question text here..."></textarea>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="form-group-wrapper">
+            <label>Question Type</label>
+            <select class="form-select" name="question_type">
+              <option value="short_answer">Short Answer</option>
+              <option value="essay">Essay</option>
+              <option value="mcq">Multiple Choice</option>
+              <option value="true_false">True/False</option>
+            </select>
+          </div>
+
+          <div class="form-group-wrapper">
+            <label>Marks</label>
+            <input type="number" class="form-control" name="marks" value="1" min="1">
+          </div>
+
+          <div class="form-group-wrapper">
+            <label>Correct Answer</label>
+            <input type="text" class="form-control" name="correct_answer" placeholder="e.g., A">
+          </div>
+        </div>
+
+        <div class="form-group-wrapper" style="margin-bottom: 0;">
+          <label>Options (for MCQ/True-False)</label>
+          <textarea class="form-control" name="options" rows="2" placeholder="For MCQ: [&quot;A&quot;,&quot;B&quot;,&quot;C&quot;,&quot;D&quot;]"></textarea>
+          <small class="text-muted">For MCQ, enter as JSON: ["A","B","C","D"]. For True/False: ["True","False"]</small>
+        </div>
+      </div>
+    `;
+
+    const addButtonContainer = questionsList.querySelector('.add-question-section');
+    addButtonContainer.insertAdjacentHTML('beforebegin', newQuestionHtml);
+    updateStats();
+  }
+
+  // Remove section
+  function removeSection(button) {
+    if (confirm('Are you sure you want to remove this section?')) {
+      const section = button.closest('.section-card');
+      section.remove();
+      updateStats();
+    }
+  }
+
+  // Remove question
+  function removeQuestion(button) {
+    if (confirm('Are you sure you want to remove this question?')) {
+      const question = button.closest('.question-card');
+      question.remove();
+      updateStats();
+    }
+  }
+
+  // Initialize on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    updateStats();
+
+    // Update stats when marks change
+    document.addEventListener('change', function(e) {
+      if (e.target.name && e.target.name.endsWith('-marks')) {
+        updateStats();
+      }
+    });
+  });
+
+  // Form submission validation
+  document.getElementById('exam-form').addEventListener('submit', function(e) {
+    const totalQuestions = document.querySelectorAll('.question-card').length;
+    if (totalQuestions === 0) {
+      e.preventDefault();
+      alert('Please add at least one question to the exam.');
+      return false;
+    }
+  });
+</script>
 {% endblock %}

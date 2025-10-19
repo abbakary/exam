@@ -1,17 +1,533 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Assign: {{ exam.title }}{% endblock %}
-{% block page_header %}
-<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>Assign Exam: {{ exam.title }}</h4></div><div class="col-6 text-end"><a class="btn btn-outline-secondary" href="{% url 'exams:exam_detail' exam.id %}">Back</a></div></div></div></div>
+{% block title %}Assign Exam{% endblock %}
+{% block extra_css %}
+<style>
+  .assign-container {
+    background-color: #f8f9fa;
+    padding: 30px 0;
+  }
+
+  .assign-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+  }
+
+  .assign-header h1 {
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    font-size: 2rem;
+  }
+
+  .assign-header p {
+    margin: 5px 0;
+    opacity: 0.9;
+    font-size: 1rem;
+  }
+
+  .assign-card {
+    background: white;
+    border-radius: 10px;
+    padding: 40px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  }
+
+  .exam-info-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .exam-info-card {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+    color: #718096;
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  .info-value {
+    font-size: 1.25rem;
+    color: #2d3748;
+    font-weight: 700;
+  }
+
+  .form-section {
+    margin-bottom: 30px;
+  }
+
+  .form-section-title {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .form-section-title i {
+    font-size: 1.25rem;
+  }
+
+  .drevas-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  .dreva-card {
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 15px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+  }
+
+  .dreva-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  }
+
+  .dreva-card input[type="checkbox"] {
+    margin-right: 10px;
+  }
+
+  .dreva-card input[type="checkbox"]:checked ~ .dreva-info {
+    color: #667eea;
+    font-weight: 600;
+  }
+
+  .dreva-card.selected {
+    background: #f0f4ff;
+    border-color: #667eea;
+  }
+
+  .dreva-card.selected .dreva-info {
+    color: #667eea;
+    font-weight: 600;
+  }
+
+  .dreva-checkbox {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #667eea;
+  }
+
+  .dreva-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 30px;
+    color: #4a5568;
+  }
+
+  .dreva-name {
+    font-weight: 600;
+    color: #2d3748;
+  }
+
+  .dreva-id {
+    font-size: 0.85rem;
+    color: #718096;
+  }
+
+  .form-group-wrapper {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 20px;
+  }
+
+  .form-group-wrapper label {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+  }
+
+  .form-control {
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+  }
+
+  .form-control:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .stat-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top: 2px solid #e2e8f0;
+    justify-content: center;
+  }
+
+  .btn-assign {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 12px 40px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-assign:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+  }
+
+  .btn-cancel {
+    background: white;
+    color: #667eea;
+    border: 2px solid #667eea;
+    padding: 10px 30px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn-cancel:hover {
+    background: #f0f4ff;
+  }
+
+  .select-all-wrapper {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .select-all-wrapper input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    accent-color: #667eea;
+  }
+
+  .select-all-wrapper label {
+    margin: 0;
+    cursor: pointer;
+    font-weight: 600;
+    color: #2d3748;
+  }
+
+  .search-wrapper {
+    margin-bottom: 20px;
+  }
+
+  .search-wrapper input {
+    width: 100%;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    color: #718096;
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    color: #cbd5e0;
+    margin-bottom: 15px;
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .assign-card {
+      padding: 20px;
+    }
+
+    .drevas-list {
+      grid-template-columns: 1fr;
+    }
+
+    .exam-info-row {
+      grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+      flex-direction: column;
+    }
+
+    .btn-assign, .btn-cancel {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
 {% endblock %}
-{% block content %}
+
+{% block page_header %}
 <div class="container-fluid">
-  <div class="card"><div class="card-body">
-    <form method="post">{% csrf_token %}
-      <div class="mb-3">{{ form.due_date.label_tag }}{{ form.due_date }}</div>
-      <div class="mb-3"><strong>{{ form.drevas.label }}</strong><div class="d-block">{{ form.drevas }}</div></div>
-      <button class="btn btn-primary" type="submit">Assign</button>
-    </form>
-  </div></div>
+  <div class="page-title">
+    <div class="row">
+      <div class="col-12">
+        <h4>Assign Exam to Drevas</h4>
+      </div>
+    </div>
+  </div>
 </div>
+{% endblock %}
+
+{% block content %}
+<div class="assign-container">
+  <div class="container-fluid">
+    <div class="assign-header">
+      <h1><i class="fa fa-share"></i> Assign Exam</h1>
+      <p>Distribute the exam to selected drevas (trainees)</p>
+    </div>
+
+    <div class="assign-card">
+      <!-- Exam Information -->
+      <div class="exam-info-row">
+        <div class="exam-info-card">
+          <span class="info-label">Exam Title</span>
+          <span class="info-value">{{ exam.title }}</span>
+        </div>
+        <div class="exam-info-card">
+          <span class="info-label">Duration</span>
+          <span class="info-value">{{ exam.duration_minutes }} <span style="font-size: 0.5em;">min</span></span>
+        </div>
+        <div class="exam-info-card">
+          <span class="info-label">Total Questions</span>
+          <span class="info-value">{{ exam.get_question_count }}</span>
+        </div>
+        <div class="exam-info-card">
+          <span class="info-label">Total Marks</span>
+          <span class="info-value">{{ exam.get_total_marks }}</span>
+        </div>
+      </div>
+
+      <!-- Assignment Form -->
+      <form method="post">
+        {% csrf_token %}
+
+        <!-- Drevas Selection -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="fa fa-users"></i> Select Drevas to Assign
+          </div>
+
+          <div class="search-wrapper">
+            <input type="text" id="dreva-search" class="form-control" placeholder="Search drevas by name or ID..." />
+          </div>
+
+          <div class="select-all-wrapper">
+            <input type="checkbox" id="select-all" />
+            <label for="select-all">Select All Visible</label>
+          </div>
+
+          {% if form.drevas.field.queryset.count > 0 %}
+            <div class="drevas-list" id="drevas-list">
+              {% for dreva in form.drevas.field.queryset %}
+                <div class="dreva-card" data-dreva-id="{{ dreva.id }}" data-dreva-name="{{ dreva.first_name }} {{ dreva.last_name }}" data-dreva-driver-id="{{ dreva.driver_id }}">
+                  <label style="display: flex; align-items: center; cursor: pointer; margin: 0;">
+                    <input type="checkbox" class="dreva-checkbox" name="drevas" value="{{ dreva.id }}" />
+                    <div class="dreva-info">
+                      <div>
+                        <div class="dreva-name">{{ dreva.first_name }} {{ dreva.last_name }}</div>
+                        <div class="dreva-id">{{ dreva.driver_id }}</div>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="empty-state">
+              <i class="fa fa-inbox"></i>
+              <h4>No Drevas Available</h4>
+              <p>There are no drevas enrolled in this training session to assign the exam to.</p>
+            </div>
+          {% endif %}
+
+          {% if form.drevas.errors %}
+            <div style="color: #ef4444; margin-top: 15px; padding: 10px; background: #fee; border-radius: 6px;">
+              {{ form.drevas.errors }}
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Due Date -->
+        <div class="form-section">
+          <div class="form-section-title">
+            <i class="fa fa-calendar"></i> Assignment Settings
+          </div>
+
+          <div class="form-group-wrapper">
+            <label for="{{ form.due_date.id_for_label }}">Due Date (Optional)</label>
+            {{ form.due_date }}
+            {% if form.due_date.errors %}
+              <small style="color: #ef4444; margin-top: 5px;">{{ form.due_date.errors.0 }}</small>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-number" id="selected-count">0</div>
+            <div class="stat-label">Selected Drevas</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-number" id="total-count">{{ form.drevas.field.queryset.count }}</div>
+            <div class="stat-label">Total Available</div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+          <button type="submit" class="btn-assign">
+            <i class="fa fa-check"></i> Assign to Selected
+          </button>
+          <a href="{% url 'exams:exam_detail' exam.id %}" class="btn-cancel">
+            <i class="fa fa-times"></i> Cancel
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Search functionality
+  document.getElementById('dreva-search').addEventListener('input', function() {
+    const searchTerm = this.value.toLowerCase();
+    const drevaCards = document.querySelectorAll('.dreva-card');
+
+    drevaCards.forEach(card => {
+      const name = card.dataset.drevaName.toLowerCase();
+      const driverId = card.dataset.drevaDriverId.toLowerCase();
+      const matches = name.includes(searchTerm) || driverId.includes(searchTerm);
+      card.style.display = matches ? 'block' : 'none';
+    });
+
+    updateSelectAllState();
+  });
+
+  // Select all functionality
+  document.getElementById('select-all').addEventListener('change', function() {
+    const drevaCards = document.querySelectorAll('.dreva-card:not([style="display: none;"])');
+    drevaCards.forEach(card => {
+      const checkbox = card.querySelector('.dreva-checkbox');
+      checkbox.checked = this.checked;
+      updateCardSelection(card);
+    });
+    updateSelectedCount();
+  });
+
+  // Individual checkbox handlers
+  document.querySelectorAll('.dreva-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+      const card = this.closest('.dreva-card');
+      updateCardSelection(card);
+      updateSelectedCount();
+      updateSelectAllState();
+    });
+  });
+
+  function updateCardSelection(card) {
+    const checkbox = card.querySelector('.dreva-checkbox');
+    if (checkbox.checked) {
+      card.classList.add('selected');
+    } else {
+      card.classList.remove('selected');
+    }
+  }
+
+  function updateSelectedCount() {
+    const checked = document.querySelectorAll('.dreva-checkbox:checked').length;
+    document.getElementById('selected-count').textContent = checked;
+  }
+
+  function updateSelectAllState() {
+    const visibleCards = document.querySelectorAll('.dreva-card:not([style="display: none;"])');
+    const checkedCards = document.querySelectorAll('.dreva-card:not([style="display: none;"]) .dreva-checkbox:checked');
+    const selectAllCheckbox = document.getElementById('select-all');
+
+    if (visibleCards.length === 0) {
+      selectAllCheckbox.indeterminate = false;
+      selectAllCheckbox.checked = false;
+    } else if (checkedCards.length === visibleCards.length) {
+      selectAllCheckbox.indeterminate = false;
+      selectAllCheckbox.checked = true;
+    } else if (checkedCards.length > 0) {
+      selectAllCheckbox.indeterminate = true;
+    } else {
+      selectAllCheckbox.indeterminate = false;
+      selectAllCheckbox.checked = false;
+    }
+  }
+
+  // Form submission validation
+  document.querySelector('form').addEventListener('submit', function(e) {
+    const anyChecked = document.querySelector('.dreva-checkbox:checked');
+    if (!anyChecked) {
+      e.preventDefault();
+      alert('Please select at least one dreva to assign the exam to.');
+    }
+  });
+
+  // Initialize
+  updateSelectedCount();
+  updateSelectAllState();
+</script>
 {% endblock %}

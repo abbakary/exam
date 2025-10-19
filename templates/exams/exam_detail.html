@@ -1,53 +1,544 @@
 {% extends 'base.html' %}
 {% load static %}
-{% block title %}Exam: {{ exam.title }}{% endblock %}
-{% block page_header %}
-<div class="container-fluid"><div class="page-title"><div class="row"><div class="col-6"><h4>{{ exam.title }}</h4></div><div class="col-6 text-end"><a class="btn btn-outline-secondary" href="{% url 'exams:exam_list' %}">Back</a> <a class="btn btn-primary" href="{% url 'exams:exam_assign' exam.id %}">Assign Exam</a></div></div></div></div>
+{% block title %}{{ exam.title }}{% endblock %}
+{% block extra_css %}
+<style>
+  .exam-detail-container {
+    background-color: #f8f9fa;
+    padding: 30px 0;
+  }
+
+  .exam-detail-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+  }
+
+  .exam-detail-header h1 {
+    margin: 0 0 10px 0;
+    font-weight: 700;
+    font-size: 2.5rem;
+  }
+
+  .exam-detail-header p {
+    margin: 5px 0;
+    opacity: 0.9;
+    font-size: 1.1rem;
+  }
+
+  .exam-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .exam-meta-item {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+  }
+
+  .exam-meta-label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    display: block;
+    margin-bottom: 5px;
+  }
+
+  .exam-meta-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .exam-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 30px;
+    border-bottom: 2px solid #e2e8f0;
+    background: white;
+    padding: 0 25px;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .exam-tab {
+    padding: 15px 20px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-weight: 600;
+    color: #718096;
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+
+  .exam-tab.active {
+    color: #667eea;
+    border-bottom-color: #667eea;
+  }
+
+  .exam-tab:hover {
+    color: #667eea;
+  }
+
+  .tab-pane {
+    background: white;
+    border-radius: 0 10px 10px 10px;
+    padding: 30px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    display: none;
+  }
+
+  .tab-pane.active {
+    display: block;
+  }
+
+  .questions-section {
+    margin-bottom: 30px;
+  }
+
+  .section-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  .question-display {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .question-display:hover {
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+  }
+
+  .question-number {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+
+  .question-text {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 15px;
+    line-height: 1.6;
+  }
+
+  .question-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+  }
+
+  .meta-badge {
+    background: white;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .meta-badge i {
+    color: #667eea;
+  }
+
+  .question-options {
+    background: white;
+    padding: 15px;
+    border-radius: 6px;
+    margin-top: 15px;
+  }
+
+  .option-item {
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #f0f4ff;
+    border-radius: 4px;
+    border-left: 3px solid #667eea;
+  }
+
+  .option-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .correct-answer-badge {
+    background: #dcfce7;
+    color: #166534;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-left: 10px;
+  }
+
+  .assignments-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .assignments-table thead {
+    background: #f8f9fa;
+    border-bottom: 2px solid #e2e8f0;
+  }
+
+  .assignments-table th {
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    color: #2d3748;
+  }
+
+  .assignments-table td {
+    padding: 15px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .assignments-table tbody tr:hover {
+    background: #f0f4ff;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .status-pending {
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .status-completed {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  .status-marked {
+    background: #dbeafe;
+    color: #1e40af;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 10px;
+  }
+
+  .btn-action {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-edit {
+    background: #667eea;
+    color: white;
+  }
+
+  .btn-edit:hover {
+    background: #764ba2;
+  }
+
+  .btn-assign-btn {
+    background: #22c55e;
+    color: white;
+  }
+
+  .btn-assign-btn:hover {
+    background: #16a34a;
+  }
+
+  .btn-delete {
+    background: #ef4444;
+    color: white;
+  }
+
+  .btn-delete:hover {
+    background: #dc2626;
+  }
+
+  .btn-download {
+    background: #3b82f6;
+    color: white;
+  }
+
+  .btn-download:hover {
+    background: #2563eb;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #718096;
+  }
+
+  .empty-state i {
+    font-size: 3rem;
+    color: #cbd5e0;
+    margin-bottom: 15px;
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .exam-detail-header {
+      padding: 25px;
+    }
+
+    .exam-detail-header h1 {
+      font-size: 1.75rem;
+    }
+
+    .exam-meta {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .exam-tabs {
+      padding: 0 15px;
+      overflow-x: auto;
+    }
+
+    .tab-pane {
+      padding: 20px;
+    }
+
+    .assignments-table {
+      font-size: 0.9rem;
+    }
+
+    .assignments-table th,
+    .assignments-table td {
+      padding: 10px;
+    }
+  }
+</style>
 {% endblock %}
-{% block content %}
+
+{% block page_header %}
 <div class="container-fluid">
-  <div class="row">
-    <div class="col-xl-6">
-      <div class="card"><div class="card-body">
-        <h6 class="mb-3">Details</h6>
-        <ul class="list-unstyled mb-0">
-          <li><strong>Subject:</strong> {{ exam.subject }}</li>
-          <li><strong>Session:</strong> {{ exam.training_session.name }}</li>
-          <li><strong>Max Marks:</strong> {{ exam.max_marks }}</li>
-          <li><strong>Duration:</strong> {{ exam.duration_minutes }} min</li>
-          <li><strong>Passing %:</strong> {{ exam.passing_percentage }}%</li>
-        </ul>
-      </div></div>
-    </div>
-    <div class="col-xl-6">
-      <div class="card"><div class="card-body">
-        <h6 class="mb-3">Questions</h6>
-        <ol class="mb-0">
-          {% for q in questions %}
-          <li class="mb-2"><strong>Q{{ q.question_number }}:</strong> {{ q.question_text }} <span class="badge bg-light text-dark ms-2">{{ q.marks }} marks</span></li>
-          {% empty %}
-          <li>No questions.</li>
-          {% endfor %}
-        </ol>
-      </div></div>
-    </div>
-    <div class="col-12">
-      <div class="card"><div class="card-body">
-        <h6 class="mb-3">Assignments ({{ total_assignments }})</h6>
-        <div class="table-responsive">
-          <table class="table">
-            <thead><tr><th>Dreva</th><th>Due</th><th>Status</th></tr></thead>
-            <tbody>
-              {% for a in assignments %}
-              <tr><td>{{ a.dreva.full_name }} ({{ a.dreva.driver_id }})</td><td>{{ a.due_date|default:'-' }}</td><td>{{ a.get_status_display }}</td></tr>
-              {% empty %}
-              <tr><td colspan="3">No assignments</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      </div></div>
+  <div class="page-title">
+    <div class="row">
+      <div class="col-12">
+        <h4>Exam Details</h4>
+      </div>
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block content %}
+<div class="exam-detail-container">
+  <div class="container-fluid">
+    <!-- Header -->
+    <div class="exam-detail-header">
+      <h1>{{ exam.title }}</h1>
+      <p>{{ exam.subject|default:"General Exam" }}</p>
+      {% if exam.description %}
+        <p style="margin-top: 15px; opacity: 0.95;">{{ exam.description }}</p>
+      {% endif %}
+      <div class="exam-meta">
+        <div class="exam-meta-item">
+          <span class="exam-meta-label">Duration</span>
+          <span class="exam-meta-value">{{ exam.duration_minutes }}<span style="font-size: 0.6em; margin-left: 5px;">min</span></span>
+        </div>
+        <div class="exam-meta-item">
+          <span class="exam-meta-label">Total Marks</span>
+          <span class="exam-meta-value">{{ exam.max_marks }}</span>
+        </div>
+        <div class="exam-meta-item">
+          <span class="exam-meta-label">Passing %</span>
+          <span class="exam-meta-value">{{ exam.passing_percentage }}%</span>
+        </div>
+        <div class="exam-meta-item">
+          <span class="exam-meta-label">Questions</span>
+          <span class="exam-meta-value">{{ exam.get_question_count }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="margin-bottom: 30px; display: flex; gap: 10px; flex-wrap: wrap;">
+      <a href="{% url 'exams:exam_create' %}" class="btn-action btn-edit">
+        <i class="fa fa-edit"></i> Edit
+      </a>
+      <a href="{% url 'exams:exam_assign' exam.id %}" class="btn-action btn-assign-btn">
+        <i class="fa fa-share"></i> Assign to Drevas
+      </a>
+      <a href="{% url 'exams:exam_list' %}" class="btn-action" style="background: #6b7280; color: white;">
+        <i class="fa fa-arrow-left"></i> Back
+      </a>
+    </div>
+
+    <!-- Tabs -->
+    <div class="exam-tabs">
+      <button class="exam-tab active" data-tab="questions">
+        <i class="fa fa-list"></i> Questions
+      </button>
+      <button class="exam-tab" data-tab="assignments">
+        <i class="fa fa-users"></i> Assignments
+      </button>
+    </div>
+
+    <!-- Questions Tab -->
+    <div id="questions-tab" class="tab-pane active">
+      {% regroup questions by section as questions_by_section %}
+
+      {% for section_group in questions_by_section %}
+        <div class="questions-section">
+          <div class="section-header">
+            <i class="fa fa-folder"></i> {{ section_group.grouper|default:"General Section" }}
+          </div>
+
+          {% for question in section_group.list %}
+            <div class="question-display">
+              <div class="question-number">Q{{ question.question_number }}</div>
+
+              <div class="question-text">{{ question.question_text }}</div>
+
+              <div class="question-meta">
+                <div class="meta-badge">
+                  <i class="fa fa-tag"></i>
+                  <span>{{ question.get_question_type_display }}</span>
+                </div>
+                <div class="meta-badge">
+                  <i class="fa fa-star"></i>
+                  <span>{{ question.marks }} marks</span>
+                </div>
+                {% if question.correct_answer %}
+                  <div class="meta-badge">
+                    <i class="fa fa-check-circle"></i>
+                    <span>Answer: {{ question.correct_answer }}</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              {% if question.options %}
+                <div class="question-options">
+                  <strong style="display: block; margin-bottom: 10px; color: #2d3748;">Options:</strong>
+                  {% with question.options as options_list %}
+                    {% if question.question_type == 'mcq' or question.question_type == 'true_false' %}
+                      {% for option in options_list %}
+                        <div class="option-item">{{ option }}</div>
+                      {% endfor %}
+                    {% else %}
+                      <div class="option-item">{{ question.options }}</div>
+                    {% endif %}
+                  {% endwith %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <div class="empty-state">
+          <i class="fa fa-inbox"></i>
+          <h4>No Questions</h4>
+          <p>This exam doesn't have any questions yet.</p>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Assignments Tab -->
+    <div id="assignments-tab" class="tab-pane">
+      {% if assignments %}
+        <table class="assignments-table">
+          <thead>
+            <tr>
+              <th>Dreva</th>
+              <th>Assigned Date</th>
+              <th>Due Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for assignment in assignments %}
+              <tr>
+                <td>
+                  <strong>{{ assignment.dreva.first_name }} {{ assignment.dreva.last_name }}</strong>
+                  <br><small style="color: #718096;">{{ assignment.dreva.driver_id }}</small>
+                </td>
+                <td>{{ assignment.assigned_date|date:"M d, Y" }}</td>
+                <td>
+                  {% if assignment.due_date %}
+                    {{ assignment.due_date|date:"M d, Y" }}
+                  {% else %}
+                    <span style="color: #718096;">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="status-badge status-{{ assignment.status }}">
+                    {{ assignment.get_status_display }}
+                  </span>
+                </td>
+                <td>
+                  <div class="btn-group">
+                    <a href="{% url 'exams:generate_paper' assignment.id %}" class="btn-action btn-download">
+                      <i class="fa fa-download"></i> PDF
+                    </a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <div class="empty-state">
+          <i class="fa fa-inbox"></i>
+          <h4>No Assignments</h4>
+          <p>This exam hasn't been assigned to any drevas yet.</p>
+          <a href="{% url 'exams:exam_assign' exam.id %}" class="btn-action btn-assign-btn" style="margin-top: 15px;">
+            <i class="fa fa-share"></i> Assign Now
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.exam-tab').forEach(tab => {
+    tab.addEventListener('click', function() {
+      const tabName = this.dataset.tab;
+
+      document.querySelectorAll('.exam-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+
+      this.classList.add('active');
+      document.getElementById(tabName + '-tab').classList.add('active');
+    });
+  });
+</script>
 {% endblock %}
