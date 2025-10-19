@@ -63,22 +63,54 @@ class Exam(models.Model):
 
 
 class ExamQuestion(models.Model):
-    """Model for exam questions."""
+    """Model for exam questions with support for multiple question types."""
     QUESTION_TYPE_CHOICES = [
         ('short_answer', _('Short Answer')),
         ('essay', _('Essay')),
         ('mcq', _('Multiple Choice')),
         ('true_false', _('True/False')),
     ]
-    
-    exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name='examquestion_set')
-    question_number = models.IntegerField()
-    question_text = models.TextField()
-    question_type = models.CharField(max_length=20, choices=QUESTION_TYPE_CHOICES, default='short_answer')
-    section = models.CharField(max_length=255, blank=True, default='')
-    marks = models.IntegerField(default=1)
-    options = models.JSONField(null=True, blank=True, help_text="For MCQ: ['A', 'B', 'C', 'D']")
-    correct_answer = models.CharField(max_length=255, blank=True, null=True)
+
+    exam = models.ForeignKey(
+        Exam,
+        on_delete=models.CASCADE,
+        related_name='examquestion_set'
+    )
+    question_number = models.IntegerField(
+        validators=[MinValueValidator(1)],
+        help_text='Question sequence number'
+    )
+    question_text = models.TextField(
+        help_text='The full question text/prompt'
+    )
+    question_type = models.CharField(
+        max_length=20,
+        choices=QUESTION_TYPE_CHOICES,
+        default='short_answer',
+        help_text='Select the type of question'
+    )
+    section = models.CharField(
+        max_length=255,
+        blank=True,
+        default='',
+        help_text='Section or category (e.g., Section 1: Vehicle Inspection)'
+    )
+    marks = models.IntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+        help_text='Points awarded for this question'
+    )
+    options = models.JSONField(
+        null=True,
+        blank=True,
+        help_text='For MCQ/True-False: JSON array like ["A","B","C","D"] or ["True","False"]'
+    )
+    correct_answer = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        help_text='The correct answer (e.g., "A" for MCQ, "True" for True/False)'
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -86,9 +118,22 @@ class ExamQuestion(models.Model):
         verbose_name = _('Exam Question')
         verbose_name_plural = _('Exam Questions')
         unique_together = ('exam', 'question_number')
+        indexes = [
+            models.Index(fields=['exam', 'question_number']),
+        ]
 
     def __str__(self):
-        return f"{self.exam} - Q{self.question_number}"
+        return f"{self.exam} - Q{self.question_number}: {self.question_text[:50]}"
+
+    def get_options_list(self):
+        """Return options as a list."""
+        import json
+        if self.options and isinstance(self.options, str):
+            try:
+                return json.loads(self.options)
+            except (json.JSONDecodeError, TypeError):
+                return []
+        return self.options or []
 
 
 class ExamAssignment(models.Model):
