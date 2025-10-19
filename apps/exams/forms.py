@@ -31,7 +31,7 @@ class ExamQuestionForm(forms.ModelForm):
             'correct_answer': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
-ExamQuestionFormSet = inlineformset_factory(Exam, ExamQuestion, form=ExamQuestionForm, extra=1)
+ExamQuestionFormSet = inlineformset_factory(Exam, ExamQuestion, form=ExamQuestionForm, extra=1, can_delete=True)
 
 class ExamAssignmentForm(forms.ModelForm):
     """Form for assigning exams to drevas."""
